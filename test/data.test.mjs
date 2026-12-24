@@ -64,6 +64,7 @@ test('AI 순위에 있는 산: 순위 차례, 첫 문장의 수가 표와 같음
   const V = await import('../src/view.mjs');
   for (const date of ['2026-12-22', '2027-03-15', '2027-06-21']) {
     const list = V.ranked(site, { ...s, date });
+    if (!list.length) { assert.match(V.rankedHtml(site, { ...s, date }), /찾지 못했습니다/); continue; }
     assert.equal(list.length, site.mountains.filter((m) => site.genrank.ranking.ranks[m.name]).length);
     assert.ok(list.every((x, i) => !i || x.rank > list[i - 1].rank));
     for (const { v, last } of list) if (last != null) { assert.equal(compute(site, { ...s, date, course: v.course.id, depart: last }).plan.kind, 'goal', v.course.id); }

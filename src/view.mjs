@@ -1,11 +1,11 @@
 // 화면에 넣는 글 조각. 빌드할 때 첫 HTML에 넣고, 브라우저에서 값이 바뀌면 같은 함수로 다시 그립니다.
 import { PACES, clock, span, dateLabel, legs, gateFor, makePlan, rounded, floor5, ceil5 } from '../lib/plan.mjs';
 import { sunTimes } from '../lib/sun.mjs';
+import { mountainUrl, questionUrl } from '../lib/links.mjs';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const eul = (word) => ((word.charCodeAt(word.length - 1) - 0xac00) % 28 ? '을' : '를');
 export const shortDate = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
-export const mountainUrl = (name) => `https://www.genrank.com/ko-kr/e/${encodeURIComponent(name)}`;
 export const EXAMPLE = '<span class="ex">예시</span>';
 
 export function compute(site, s) {
@@ -142,7 +142,7 @@ export function shorterHtml(site, s, v) {
     .filter(({ w }) => w.plan.kind === 'goal' && w.plan.up + w.plan.down < v.plan.up + v.plan.down)
     .sort((a, b) => (b.w.plan.up + b.w.plan.down) - (a.w.plan.up + a.w.plan.down))
     .slice(0, 4);
-  if (!list.length) return `<p>${clock(s.depart)}에 나서서 끝까지 다녀올 수 있는 더 짧은 코스가 이 산에는 없습니다. 더 일찍 나서거나 다른 산을 골라 보세요.</p>`;
+  if (!list.length) return `<p>${clock(s.depart)}에 나서서 끝까지 다녀올 수 있는 더 짧은 코스가 이 산에는 없습니다. 더 일찍 나서거나 <a href="#all">다른 산</a>을 골라 보세요.</p>`;
   return `<ul class="courses">${list.map(({ c, w }) => `<li><button type="button" data-course="${c.id}"><b>${esc(c.name)}</b><span>${esc(c.goal)}까지 다녀오는 데 ${span(w.plan.up + w.plan.down)}, 늦어도 ${clock(w.r.turn)}에 돌아서기</span></button></li>`).join('')}</ul>`;
 }
 
@@ -162,22 +162,31 @@ export function officialHtml(site, v) {
   return links.map(([name, url]) => `<li><a href="${url}" target="_blank" rel="noopener">${esc(name)}</a></li>`).join('');
 }
 
-export function rankHtml(site, v) {
-  const { ranking, sample } = site.genrank;
-  const rank = ranking.ranks[v.mountain.name];
+// GenRank 숫자 옆에 붙이는 출처. 그 숫자가 나온 산 순위, 산, 질문 화면으로 바로 갑니다.
+export function sourceHtml({ ranking, count }, { mountain, questions = true } = {}) {
   const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
-  if (!rank) return `${sample ? '예시 순위에 없는 산입니다.' : `AI가 권한 산 50위 안에는 없습니다. ${ranking.week_start} 주`}<br>출처: ${link(ranking.url, 'GenRank.com 산 순위')}`;
-  return `AI가 권한 산 ${rank}위, ${ranking.week_start} 주${sample ? ` ${EXAMPLE}` : ''}<br>출처: ${link(mountainUrl(v.mountain.name), `GenRank.com ${esc(v.mountain.name)}`)}`;
+  const parts = [link(ranking.url, 'GenRank.com 산 순위')];
+  if (ranking.ranks[mountain]) parts.push(link(mountainUrl(mountain), esc(mountain)));
+  if (questions) parts.push(`질문 ${count.questions.map((q, i) => link(questionUrl(q.slug), `<span class="sr">${esc(q.text)} </span>${i + 1}`)).join(' ')}`);
+  return `<span class="from">출처: ${parts.join(', ')}</span>`;
+}
+
+export function rankHtml(site, v) {
+  const { ranking, count, sample } = site.genrank;
+  const { name } = v.mountain;
+  const rank = ranking.ranks[name];
+  const said = count.answers.filter((a) => a.mountains.includes(name)).length;
+  const place = rank ? `AI가 권한 산 ${rank}위` : Object.keys(ranking.ranks).length ? 'AI가 권한 산 50위 안에는 없음' : '순위에 여기 실린 산이 없음';
+  return `${place}${sample ? ` ${EXAMPLE}` : ''}, AI 답 ${count.answers.length}편 가운데 ${said}편에 나옴 (${ranking.week_start} 주)<br>${sourceHtml(site.genrank, { mountain: name })}`;
 }
 
 export function mountainCountHtml(site, v) {
   const { count } = site.genrank;
   const said = count.answers.filter((a) => a.mountains.includes(v.mountain.name));
   const name = `${esc(v.mountain.name)}${eul(v.mountain.name)}`;
-  const when = `${shortDate(count.week_start)} 주에 ${name} 말한 답은`;
-  if (!said.length) return `${when} 없었습니다.`;
   const n = said.filter((a) => a.descend).length;
-  return `${when} ${said.length}편이고, 그 가운데 내려올 시각을 말한 답은 <b>${n}편</b>입니다.`;
+  const what = said.length ? `${said.length}편이고, 그 가운데 내려올 시각을 말한 답은 <b>${n}편</b>입니다.` : '없었습니다.';
+  return `${shortDate(count.week_start)} 주에 ${name} 말한 답은 ${what}<br>${sourceHtml(site.genrank, { mountain: v.mountain.name })}`;
 }
 
 // AI 순위에 있는 산마다, 고른 날짜와 빠르기로 대표 코스를 다녀오려면 늦어도 몇 시에 나서야 하는지
@@ -189,13 +198,16 @@ export function ranked(site, s) {
     .sort((a, b) => a.rank - b.rank);
 }
 export function rankedHtml(site, s, root = './') {
+  const { ranking } = site.genrank;
   const list = ranked(site, s);
+  // 순위가 빈 채로 와도 여기로 옵니다.
+  if (!list.length) return `<p class="lead">${ranking.week_start} 주 순위에서 여기 실린 산을 찾지 못했습니다. 산과 코스는 위에서 그대로 고를 수 있습니다.</p><p>${sourceHtml(site.genrank, { questions: false })}</p>`;
   const late = list.filter((x) => x.last == null || x.last < 540).length;
   const lead = late
     ? `<p class="lead"><b>${list.length}곳 가운데 ${late}곳</b>은 ${dateLabel(s.date)} 아침 9시에 나서면 대표 코스의 목적지까지 다녀올 수 없습니다.</p>`
     : `<p class="lead">${dateLabel(s.date)}에는 <b>${list.length}곳 모두</b> 아침 9시에 나서도 대표 코스의 목적지까지 다녀올 수 있습니다.</p>`;
   const rows = list.map(({ m, rank, v, last }) => `<tr><td><a href="${mountainUrl(m.name)}" target="_blank" rel="noopener" aria-label="GenRank.com ${esc(m.name)} ${rank}위">${rank}위</a></td><th scope="row"><a href="${root}${m.slug}/index.html">${esc(m.name)}</a><small>${esc(v.course.name)}</small></th><td class="t${last != null && last < 540 ? ' early' : ''}">${last == null ? '하루에 어려움' : clock(last)}</td></tr>`).join('');
-  return `${lead}<table id="rt"><caption class="sr">AI가 권한 산과 늦어도 나설 시각</caption><thead><tr><th scope="col">AI 순위</th><th scope="col">산</th><th scope="col">늦어도 출발</th></tr></thead><tbody>${rows}</tbody></table>`;
+  return `${lead}<table id="rt"><caption class="sr">AI가 권한 산과 늦어도 나설 시각</caption><thead><tr><th scope="col"><a href="${ranking.url}" target="_blank" rel="noopener"><span class="sr">GenRank.com 산 </span>AI 순위</a></th><th scope="col">산</th><th scope="col">늦어도 출발</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
 export function shareText(v, s, url) {

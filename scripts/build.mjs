@@ -4,7 +4,7 @@
 import fs from 'node:fs/promises';
 import { PACES, MARGINS, DOWN_RATIOS, clock, span, dateLabel, validDate } from '../lib/plan.mjs';
 import { sunAltitude } from '../lib/sun.mjs';
-import { questionUrl } from '../lib/genrank.mjs';
+import { questionUrl } from '../lib/links.mjs';
 import { renderScene, sceneTone } from '../src/scene.mjs';
 import * as V from '../src/view.mjs';
 import { byNewest, readWeeks, sumWeeks } from '../lib/weeks.mjs';
@@ -26,7 +26,7 @@ const skippedCount = site.skipped.reduce((n, x) => n + x.names.length, 0);
 const hasImage = new Set((await fs.readdir(new URL('public/og/', root))).map((f) => f.replace('.png', '')));
 
 // 브라우저용 묶음: import 줄과 export 낱말만 떼어 이어 붙입니다. 파일로 열어도 돌게 하려는 것입니다.
-const parts = await Promise.all(['lib/plan.mjs', 'lib/sun.mjs', 'src/scene.mjs', 'src/view.mjs', 'src/app.mjs'].map(read));
+const parts = await Promise.all(['lib/plan.mjs', 'lib/sun.mjs', 'lib/links.mjs', 'src/scene.mjs', 'src/view.mjs', 'src/app.mjs'].map(read));
 const script = `(()=>{'use strict';\n${parts.map((p) => p.replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n')}\n})();\n`;
 new Function(script); // 문법이 깨졌으면 여기서 멈춥니다.
 // 파일로 열 때는 index.html까지 적어야 열리고, 배포한 주소에서는 canonical과 같은 짧은 주소를 씁니다.
@@ -132,15 +132,16 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 ${home && Object.keys(ranking.ranks).length ? `<section id="now"><h2>AI가 권한 산, 늦어도 몇 시에 나서야 하나</h2>
 <p>위에서 고른 날짜와 빠르기, 여유로 산마다 대표 코스를 셈했습니다. 순위는 AI가 얼마나 자주, 먼저 말했는지이고 산이 쉽거나 좋다는 뜻이 아닙니다.</p>
 <div id="ranked">${V.rankedHtml(site, s, rel)}</div>
-<p class="src">순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 출처: ${link(ranking.url, 'GenRank.com')}. 빠진 순위는 코스 이름이거나 우리 자료에 없는 산입니다. 시각은 공식 코스 자료와 해 지는 시각으로 우리가 셈했습니다.</p></section>
+<p class="src">순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 출처: ${link(ranking.url, 'GenRank.com 산 순위')}. 순위를 누르면 그 산의 GenRank.com 화면이 열립니다. 빠진 순위는 코스 이름이거나 우리 자료에 없는 산입니다. 시각은 공식 코스 자료와 해 지는 시각으로 우리가 셈했습니다.</p></section>
 ` : ''}<section class="line"><h2>${V.countTitle(sum)}</h2><div class="cols"><div>
 <p>GenRank.com은 산을 묻는 질문 ${count.questions.length}개를 매주 여러 AI에게 묻습니다. ${sum.weeks > 1 ? `${monthDay(sum.from)} 주부터 ${monthDay(sum.to)} 주까지 ${sum.weeks}주 동안` : `${monthDay(sum.to)} 주에`} 나온 답 <b>${sum.answers}편</b>을 같은 규칙으로 셌습니다.</p>
 <ul class="count"><li><b>${sum.sunset}<i>편</i></b><span>해가 언제 지는지, 일찍 진다고 말한 답</span></li><li><b>${sum.descend}<i>편</i></b><span>몇 시까지 내려오라고 말한 답</span></li><li><b>${sum.closing}<i>편</i></b><span>입산 마감이나 통제, 입산 시간을 말한 답</span></li></ul>
+<p class="src">${sum.from} 주${sum.weeks > 1 ? `부터 ${sum.to} 주까지` : ''} 잰 답. ${V.sourceHtml(site.genrank)}</p>
 ${weekTable()}
 <p class="src">${panelNote}${missingNote}정해 둔 낱말로 가리는 규칙이라 「입산 통제 여부를 확인하세요」 같은 말도 셉니다. 센 값은 이 화면이 낸 것이고 GenRank.com의 결과가 아닙니다.</p>
 <p id="mountain-count">${V.mountainCountHtml(site, v)}</p>
 </div><div>${countTable()}
-<p class="src">출처: ${link(ranking.url, 'GenRank.com')}, ${week} 주에 잰 답. 답은 각 AI가 만든 것이고 GenRank.com의 의견이 아닙니다. <span id="old" hidden>새 주의 값을 아직 받지 못해 지난 값을 보여 주고 있습니다.</span></p></div></div>
+<p class="src">${week} 주에 잰 답. ${V.sourceHtml(site.genrank)}. 답은 각 AI가 만든 것이고 GenRank.com의 의견이 아닙니다. <span id="old" hidden>새 주의 값을 아직 받지 못해 지난 값을 보여 주고 있습니다.</span></p></div></div>
 </section>
 <section class="line"><h2>달마다 늦어도 몇 시에 나서야 하나</h2>
 <p>위에서 고른 코스와 빠르기, 여유로 셈했습니다. 날짜는 달마다 15일입니다.</p>
@@ -164,7 +165,7 @@ ${weekTable()}
 <h3>해 지는 시각</h3><p>산의 좌표와 날짜로 셈합니다. 서울, 속초, 남원, 제주의 44일을 ${link('https://astro.kasi.re.kr/life/pageView/6', '한국천문연구원이 공개한 값')}과 견주니 차이가 모두 0.5분 안이었습니다. 산이 가려 해가 먼저 넘어가는 것은 셈에 없습니다.</p></div></div>
 </section>
 <section class="line"><h2>자료</h2><ul class="dots">
-<li>AI의 산 추천과 답: ${link(ranking.url, 'GenRank.com')}, 순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 답 세기 ${sum.weeks > 1 ? `${sum.from} 주부터 ${sum.to} 주까지` : `${week} 주`}</li>
+<li>AI의 산 추천과 답: ${V.sourceHtml(site.genrank)}, 순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 답 세기 ${sum.weeks > 1 ? `${sum.from} 주부터 ${sum.to} 주까지` : `${week} 주`}</li>
 <li>국립공원 코스: ${link(site.sources.knps.url, esc(site.sources.knps.name))}, ${site.sources.knps.asOf} 기준</li>
 <li>국립공원 입산 마감: ${link(site.gates.knps.url, esc(site.gates.knps.name))}, ${esc(site.gates.knps.asOf)}</li>
 <li>한라산 입산과 하산 시각: ${link(site.gates.halla.url, esc(site.gates.halla.name))}, ${esc(site.gates.halla.asOf)}. ${link(site.sources.hallaTimes.url, '공공데이터포털 파일')}(${site.sources.hallaTimes.asOf})과 견주어 보았습니다.</li>
@@ -221,7 +222,7 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 <main><section class="line"><h1 class="h2">${esc(m.name)}, 늦어도 몇 시에 나서야 하나</h1>
 <p>코스 끝까지 갔다가 해 지기 1시간 전에 산 아래로 내려오는 때에서 거꾸로 셈했습니다. 입산 마감이 더 이르면 그 시각에 맞췄습니다. 코스를 누르면 날짜와 출발 시각을 바꿔 볼 수 있습니다.</p>
 <table class="mts"><thead><tr><th scope="col">코스</th><th scope="col">겨울<br>12월 22일</th><th scope="col">여름<br>6월 21일</th></tr></thead><tbody>${list.map((c) => `<tr><th scope="row"><a href="../${c.id}/index.html">${esc(c.name)}</a><small>${esc(c.goal)}, ${V.official(c)}</small></th><td>${at(c, `${y}-12-22`)}</td><td>${at(c, `${y}-06-21`)}</td></tr>`).join('')}</tbody></table>
-<h2 class="h3">AI의 답에서 ${esc(m.name)}</h2><p>${V.mountainCountHtml(site, v)}</p><p>${V.rankHtml(site, v)}</p>
+<h2 class="h3">AI의 답에서 ${esc(m.name)}</h2><p>${V.rankHtml(site, v)}</p><p>${V.mountainCountHtml(site, v)}</p>
 <h2 class="h3">통제되었는지는 공식 안내에서</h2><ul class="list">${V.officialHtml(site, v)}</ul></section>
 <section class="line"><h2>다른 산</h2><ul class="hop">${site.mountains.filter((x) => x !== m).map((x) => `<li><a href="../${x.slug}/index.html">${esc(x.name)}</a></li>`).join('')}</ul></section></main>
 <footer>출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}, 국립공원공단, 한라산국립공원관리소. ${dateLabel(date)}에 만든 화면입니다. 현장 안내와 통제가 먼저입니다.</footer>
@@ -234,7 +235,7 @@ await fs.rm(out, { recursive: true, force: true });
 await fs.mkdir(new URL('assets/', out), { recursive: true });
 await fs.writeFile(new URL('assets/app.js', out), live(script));
 // 화면마다 되풀이하지 않게 자료는 한 파일로 둡니다.
-const slim = { officialKnps: site.officialKnps, gates: site.gates, mountains: site.mountains, courses: site.courses, genrank: { sample: site.genrank.sample, ranking, count: { week_start: count.week_start, answers: count.answers.map(({ mountains, descend }) => ({ mountains, descend })) } } };
+const slim = { officialKnps: site.officialKnps, gates: site.gates, mountains: site.mountains, courses: site.courses, genrank: { ...site.genrank, count: { week_start: count.week_start, questions: count.questions, answers: count.answers.map(({ mountains, descend }) => ({ mountains, descend })) } } };
 await fs.writeFile(new URL('assets/data.js', out), `window.TURNBACK=${JSON.stringify(slim)};\n`);
 await fs.writeFile(new URL('assets/style.css', out), await read('src/style.css'));
 await fs.cp(new URL('public/', root), out, { recursive: true });

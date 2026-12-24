@@ -116,6 +116,7 @@ td.yes{background:var(--mint);color:var(--ink);font-weight:700}
 .sum{font-size:18px;border-left:4px solid var(--char);padding-left:12px}
 .sum b{font:700 30px/1 var(--digits)}
 .src{margin-top:24px;font-size:15px}
+.from a{display:inline-block;padding:2px 4px;margin:0 -2px}
 .cols{display:grid;gap:40px}
 .list a{display:inline-block;padding:4px 0}
 .more{justify-self:start;font-size:15px;font-weight:700;padding:4px 0}
