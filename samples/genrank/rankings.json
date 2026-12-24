@@ -1,0 +1,9 @@
+{ "_note": "예시. 형식은 GenRank API v2 문서를 따랐고, 순위와 점수는 2026-12-24에 GenRank.com 공개 화면에서 본 세 줄입니다.",
+  "meta": { "language": "ko" },
+  "category": { "key": "places-travel-mountains", "name_ko": "산" },
+  "week_start": "2026-12-20", "previous_week": "2026-12-13", "methodology_version": "7.2", "total": 3, "offset": 0,
+  "rankings": [
+    { "id": "example-1", "slug": "example-seorak", "name": "설악산", "rank": 1, "score": 172.4, "previous_rank": null },
+    { "id": "example-5", "slug": "example-halla", "name": "한라산", "rank": 5, "score": 90.8, "previous_rank": null },
+    { "id": "example-9", "slug": "example-jiri", "name": "지리산", "rank": 9, "score": 72.2, "previous_rank": null }
+  ] }

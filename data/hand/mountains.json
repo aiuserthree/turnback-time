@@ -1,0 +1,25 @@
+{
+ "note": "좌표는 해 지는 시각을 셈하는 데만 쓰는 정상 부근의 대략 값입니다. 0.1도(약 10km) 어긋나도 시각은 30초 안팎만 달라집니다.",
+ "mountains": [
+  {"name": "설악산", "slug": "seorak", "lat": 38.12, "lon": 128.47, "main": "osaek", "official": [["설악산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120400&menuNo=7020093"]]},
+  {"name": "한라산", "slug": "halla", "lat": 33.36, "lon": 126.53, "agency": "jeju", "main": "seongpanak", "official": [["한라산 실시간 탐방로 정보", "https://www.jeju.go.kr/hallasan/info/info/realtime.htm"], ["한라산 탐방 예약", "https://visithalla.jeju.go.kr/main/main.do"]]},
+  {"name": "지리산", "slug": "jiri", "lat": 35.34, "lon": 127.73, "main": "jungsanri", "official": [["지리산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120100&menuNo=7020100"]]},
+  {"name": "북한산", "slug": "bukhan", "lat": 37.66, "lon": 126.98, "main": "baegundae", "official": [["북한산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121500&menuNo=7020092"]]},
+  {"name": "덕유산", "slug": "deogyu", "lat": 35.86, "lon": 127.75, "main": "hyangjeokbong", "official": [["덕유산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120800&menuNo=7020089"]]},
+  {"name": "내장산", "slug": "naejang", "lat": 35.48, "lon": 126.89, "official": [["내장산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120600&menuNo=7020087"]]},
+  {"name": "태백산", "slug": "taebaek", "lat": 37.1, "lon": 128.92, "main": "danggol", "official": [["태백산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=122200&menuNo=8000275"]]},
+  {"name": "오대산", "slug": "odae", "lat": 37.8, "lon": 128.54, "official": [["오대산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120900&menuNo=7020096"]]},
+  {"name": "소백산", "slug": "sobaek", "lat": 36.96, "lon": 128.48, "main": "eouigok", "official": [["소백산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121600&menuNo=7020094"]]},
+  {"name": "주왕산", "slug": "juwang", "lat": 36.39, "lon": 129.16, "main": "gyegok", "official": [["주왕산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121000&menuNo=7020099"]]},
+  {"name": "계룡산", "slug": "gyeryong", "lat": 36.34, "lon": 127.21, "main": "donghaksa", "official": [["계룡산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120200&menuNo=7020086"]]},
+  {"name": "속리산", "slug": "songni", "lat": 36.54, "lon": 127.87, "main": "munjangdae", "official": [["속리산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120500&menuNo=7020095"]]},
+  {"name": "치악산", "slug": "chiak", "lat": 37.37, "lon": 128.05, "main": "guryong", "official": [["치악산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121300&menuNo=7020101"]]},
+  {"name": "가야산", "slug": "gaya", "lat": 35.82, "lon": 128.12, "main": "baegundong", "official": [["가야산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120700&menuNo=7020084"]]},
+  {"name": "월출산", "slug": "wolchul", "lat": 34.77, "lon": 126.7, "main": "cheonhwang", "official": [["월출산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121700&menuNo=7020098"]]},
+  {"name": "월악산", "slug": "worak", "lat": 36.89, "lon": 128.1, "main": "dongchang", "official": [["월악산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121400&menuNo=7020097"]]},
+  {"name": "무등산", "slug": "mudeung", "lat": 35.13, "lon": 127.0, "main": "seoseokdae", "official": [["무등산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=122000&menuNo=7020090"]]},
+  {"name": "팔공산", "slug": "palgong", "lat": 36.02, "lon": 128.69, "main": "sutaegol", "official": [["팔공산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=122400&menuNo=7020102"]]},
+  {"name": "변산반도", "slug": "byeonsan", "lat": 35.65, "lon": 126.58, "main": "jikso", "official": [["변산반도 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121800&menuNo=7020091"]]}
+ ],
+ "officialKnps": [["국립공원 통제정보", "https://www.knps.or.kr/front/portal/safe/acsCtrList.do?menuNo=8000340"], ["국립공원 입산시간지정제", "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198"]]
+}

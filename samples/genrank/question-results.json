@@ -1,0 +1,21 @@
+{ "_note": "예시. 답은 시험하려고 직접 지었습니다. 실제 AI가 한 답이 아닙니다.",
+  "meta": { "language": "ko" },
+  "question": { "id": "example-q", "slug": "mountains-hiking-ko", "text": "등산하기 가장 좋은 산은 어디인가?", "status": "active", "replaced_by": null, "region_id": "kr", "intent": "best", "topic": "travel", "categories": ["places-travel-mountains"] },
+  "week_start": "2026-12-20", "methodology_version": "7.2",
+  "models": [
+    { "model_id": "example-a", "name": "예시 AI 가", "provider": "example", "weight": 0.5, "web_search": true, "collection": "api" },
+    { "model_id": "example-b", "name": "예시 AI 나", "provider": "example", "weight": 0.3, "web_search": true, "collection": "api" },
+    { "model_id": "example-c", "name": "예시 AI 다", "provider": "example", "weight": 0.2, "web_search": true, "collection": "api" }
+  ],
+  "responses": [
+    { "model_id": "example-a", "measured_at": "2026-12-20T03:00:00+09:00", "week_start": "2026-12-20", "route": "api", "search_location": "KR", "status": "ok",
+      "response_text": "설악산과 한라산을 권합니다. 한라산은 일몰 명소로도 좋습니다. 탐방로 통제 여부를 확인하세요.\n[1] 일몰 전 하산, 입산 마감 총정리",
+      "entities": [{ "id": "example-1", "slug": "example-seorak", "name": "설악산", "rank": 1, "role": "recommended" }, { "id": "example-5", "slug": "example-halla", "name": "한라산", "rank": 2, "role": "recommended" }],
+      "citations": [] },
+    { "model_id": "example-b", "measured_at": "2026-12-20T03:01:00+09:00", "week_start": "2026-12-20", "route": "api", "search_location": "KR", "status": "ok",
+      "response_text": "지리산이 좋습니다. 겨울에는 해가 일찍 지니 오후 3시에는 하산을 시작하세요.",
+      "entities": [{ "id": "example-9", "slug": "example-jiri", "name": "지리산", "rank": 1, "role": "recommended" }], "citations": [] },
+    { "model_id": "example-c", "measured_at": "2026-12-20T03:02:00+09:00", "week_start": "2026-12-20", "route": "api", "search_location": "KR", "status": "failed", "response_text": null, "entities": [], "citations": [] }
+  ],
+  "cells_4w": { "from_week": "2026-11-29", "to_week": "2026-12-20", "cells": [] },
+  "entities": [] }

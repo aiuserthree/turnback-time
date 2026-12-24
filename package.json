@@ -1,0 +1,14 @@
+{
+  "name": "turnback-time",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "해 지기 전에 산에서 내려오려면 몇 시에 돌아서야 하는지 알려 주는 화면",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "data": "node scripts/update-data.mjs",
+    "count": "node scripts/count-weeks.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

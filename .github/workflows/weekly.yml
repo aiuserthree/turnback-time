@@ -1,0 +1,71 @@
+name: 매주 갱신
+
+on:
+  schedule:
+    - cron: '0 1 * * 1' # 월요일 10:00 (한국 시각). 일요일은 GenRank 한도가 작고 측정이 도는 날이라 피합니다.
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      count_weeks:
+        description: '답 세기를 할 주 수 (0이면 건너뜀)'
+        default: '0'
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: 자료 받기
+        if: github.event_name != 'push'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+        run: node scripts/update-data.mjs
+
+      - name: 여러 주 답 세기
+        if: github.event_name == 'workflow_dispatch' && inputs.count_weeks != '0'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          WEEKS: ${{ inputs.count_weeks }}
+        shell: bash # 이렇게 적어야 앞 명령이 실패했을 때 멈춥니다.
+        run: node scripts/count-weeks.mjs "$WEEKS" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: 시험
+        run: node --test test/*.test.mjs
+
+      - name: 바뀐 자료 남기기
+        if: github.event_name != 'push'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git diff --cached --quiet || (git commit -m '이번 주 자료' && git push)
+
+      - uses: actions/configure-pages@v5
+        id: pages
+      - name: 화면 만들기
+        env:
+          SITE_URL: ${{ steps.pages.outputs.base_url }}
+        run: node scripts/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - uses: actions/deploy-pages@v4
+        id: deploy
