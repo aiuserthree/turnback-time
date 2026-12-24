@@ -67,6 +67,13 @@ test('한 주 세기: 답이 0편인 AI와 받지 못한 답을 남기고 원문
   assert.equal(row.missing.filter((m) => m.reason === 'absent' && m.model === 'AI 다').length, 5);
   assert.ok(!JSON.stringify([row, check]).includes('비밀문장'));
 });
+test('산 이름 없이 명소만 나온 답은 따로 셈', async () => {
+  const client = { results: async () => ({ models, responses: [{ model_id: 'a', status: 'ok', response_text: '옥순봉과 성판악. 설악산 울산바위.' }] }) };
+  const { row } = await collectEcho(client, '2026-12-20', [QUESTIONS[0]]);
+  assert.deepEqual(row.said, { 설악산: { 'AI 가': [0] } });
+  assert.deepEqual(row.near, { 한라산: { 'AI 가': [0] }, 월악산: { 'AI 가': [0] } });
+  assert.equal(sumEcho([row]).mountains.find((m) => m.name === '월악산').near, 1);
+});
 test('없는 주만 받음, 참고 질문은 따로 셈', async () => {
   const one = fake();
   const first = await addWeeks(one.client, { weeks: [], reference: null }, ['2026-12-20', '2026-12-13']);
