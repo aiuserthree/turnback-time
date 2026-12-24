@@ -1,37 +1,57 @@
 // 링크를 보냈을 때 뜨는 그림(public/og)과 README 그림(docs)을 만듭니다. Playwright가 있는 컴퓨터에서 손으로 돌립니다.
-//   PLAYWRIGHT_DIR=/어디/node_modules node scripts/images.mjs
+//   npm run build && PLAYWRIGHT_DIR=/어디/node_modules node scripts/images.mjs
+// 그림에는 기간과 답의 수를 함께 적어, 새 주가 더해진 뒤에도 틀린 말이 되지 않게 합니다.
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
-import { compute, mainCourse } from '../src/view.mjs';
-import { clock } from '../lib/plan.mjs';
+import { makeFacts } from '../lib/facts.mjs';
+import { shareOf } from '../src/parts.mjs';
+import { landscape, layout, words } from '../src/scene.mjs';
+import { countEcho } from '../src/timing.mjs';
+
 const { chromium } = createRequire(`${process.env.PLAYWRIGHT_DIR ?? new URL('../node_modules', import.meta.url).pathname}/`)('playwright');
-const page = (p) => new URL(`../dist/${p}`, import.meta.url).href;
+const dist = (p) => new URL(`../dist/${p}`, import.meta.url);
 const out = (p) => decodeURIComponent(new URL(`../${p}`, import.meta.url).pathname);
+fs.mkdirSync(out('docs'), { recursive: true });
+const json = (p) => JSON.parse(fs.readFileSync(new URL(`../${p}`, import.meta.url)));
+const data = makeFacts({ echo: json('data/echo.json'), official: json('data/courses.json'), hand: json('data/hand/mountains.json') });
+const style = fs.readFileSync(new URL('../src/style.css', import.meta.url), 'utf8');
 const browser = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch());
-const og = async ([name, query]) => {
-  const p = await browser.newPage({ viewport: { width: 1199, height: 630 }, reducedMotion: 'reduce' });
-  await p.goto(page('index.html') + query);
-  await p.addStyleTag({ content: 'body>*:not(main){display:none!important}#scene{height:630px!important;border:0!important}#answer{padding-top:36px!important}#answer h1{font-size:32px!important}#label{font-size:26px!important}' });
-  await p.evaluate(() => { document.getElementById('label').textContent = `예: 12월 24일 ${document.getElementById('time').value}에 나서면 늦어도 이때 돌아서기`; });
-  await p.setViewportSize({ width: 1200, height: 630 });
+
+// 산마다 메아리가 다 돌아온 모습. 첫 화면의 그림은 부르기 전의 모습입니다.
+async function og(m) {
+  const L = layout({ W: 1200, H: 630, top: 252, ground: 596 });
+  const [big, line] = m
+    ? [`${m.name} ${m.total ? `<b>${m.total}</b><small>편이 불렀습니다</small>` : '<small>대답이 없습니다</small>'}`, `${data.period}, ${shareOf(data, m)}<br>출처: GenRank.com`]
+    : ['대답 없는 산', '산 이름을 부르면 AI 답에 나온 만큼 메아리가 돌아옵니다'];
+  const p = await browser.newPage({ viewport: { width: 1200, height: 630 }, reducedMotion: 'reduce' });
+  await p.setContent(`<!doctype html><html lang="ko"><style>${style}
+    #stage{height:630px}#sky{padding:20px 60px}#name,#name.long{font-size:118px;line-height:1.1;margin:0}#line{font-size:24px;line-height:1.4;max-width:none;font-weight:600;margin-top:2px}
+    .w,.ai{opacity:1!important;transform:none!important}.ai{font-size:18px}</style>
+    <section id="stage" data-state="${m?.hushed ? 'quiet' : 'heard'}"><svg id="picture" viewBox="0 0 1200 630">${landscape(L)}</svg><div id="sky"><p id="name">${big}</p><p id="line">${line}</p></div></section>`);
+  if (m) await p.evaluate((html) => { document.querySelector('.words').innerHTML = html; }, words(L, m.name, data.ais, countEcho(data.ais, m)));
+  await p.waitForTimeout(200);
+  await p.screenshot({ path: out(`public/og/${m?.slug ?? 'home'}.png`) });
+  await p.close();
+}
+
+async function docs() {
+  const until = (state) => p.waitForFunction((s) => document.getElementById('stage').dataset.state === s, state);
+  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, timezoneId: 'Asia/Seoul' });
+  const shot = (name) => p.screenshot({ path: out(`docs/${name}.png`) });
+  await p.goto(dist('index.html').href);
+  await shot('call');
+  await p.click('#call');
+  await until('heard');
+  await p.waitForTimeout(900);
+  await shot('echo');
+  await p.click('#call');
+  await until('quiet');
+  await p.waitForTimeout(1900);
+  await shot('quiet');
+  await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('alike').scrollIntoView(); });
   await p.waitForTimeout(400);
-  await p.screenshot({ path: out(`public/og/${name}.png`) }); await p.close();
-};
-const doc = async ([name, query, target]) => {
-  const p = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
-  await p.goto(page('index.html') + query); if (target) await p.evaluate((id) => { document.documentElement.style.scrollBehavior = 'auto'; scrollTo(0, document.getElementById(id).getBoundingClientRect().top + scrollY + 50); }, target);
-  await p.waitForTimeout(300);
-  await p.screenshot({ path: out(`docs/${name}.png`) }); await p.close();
-};
-// 산마다 그림 한 장. 9시에 나서면 끝까지 못 가는 산은 늦어도 나설 시각으로 그립니다.
-const site = JSON.parse(fs.readFileSync(new URL('../data/site.json', import.meta.url)));
-const mountains = site.mountains.map((m) => {
-  const course = mainCourse(site, m).id;
-  const { r } = compute(site, { course, date: '2026-12-24', depart: 540, pace: 'normal', margin: 60, ratio: 'same' });
-  return [m.slug, `?c=${course}&d=2026-12-24&t=${clock(m.slug === 'seorak' ? 540 : Math.min(540, r.latestDepart))}`];
-});
-await Promise.all([
-  ...[['home', '?c=seorak/osaek&d=2026-12-24&t=09:00'], ...mountains].map(og),
-  ...[['turn', '?c=seorak/osaek&d=2026-12-24&t=09:00'], ['stay', '?c=seorak/osaek&d=2026-12-24&t=13:00'], ['now', '?d=2026-12-24', 'now']].map(doc),
-]);
+  await shot('road');
+  await p.close();
+}
+await Promise.all([null, ...data.mountains].map(og).concat(docs()));
 await browser.close();
