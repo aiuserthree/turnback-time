@@ -9,6 +9,7 @@
     "data": "node scripts/update-data.mjs",
     "count": "node scripts/count-weeks.mjs",
     "build": "node scripts/build.mjs",
+    "phone": "node scripts/phone.mjs",
     "test": "node --test test/*.test.mjs"
   }
 }

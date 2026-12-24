@@ -3,13 +3,15 @@
 AI가 추천한 산에서 해가 지기 전에 내려오려면 **늦어도 몇 시에 돌아서야 하는지** 알려 주는 휴대폰 웹입니다.
 산과 코스, 날짜, 출발 시각을 고르면 답이 시각 하나로 나옵니다.
 
+열어 보기: https://aiuserthree.github.io/turnback-time/
+
 | 돌아설 시각 | 입산 마감이 지난 출발 | AI가 권한 산마다 늦어도 출발 |
 | --- | --- | --- |
 | ![설악산 오색 코스에 9시에 나서면 12시 35분에 돌아서기](docs/turn.png) | ![13시에 나서면 입산 마감 11시가 지났다고 먼저 알림](docs/stay.png) | ![AI 순위에 있는 산마다 늦어도 나설 시각을 적은 표](docs/now.png) |
 
 ## AI의 답에 빠진 것
 
-[GenRank.com](https://www.genrank.com/ko-kr)에 공개된 산 질문 5개, AI 6곳의 답 30편(2026년 12월 20일 주)을 2026년 12월 24일에 AI 도구(Claude)로 모두 읽고 셌습니다.
+[GenRank.com 산 카테고리](https://www.genrank.com/ko-kr/c/places-travel-mountains)에 공개된 산 질문 5개, AI 6곳의 답 30편(2026년 12월 20일 주)을 2026년 12월 24일에 AI 도구(Claude)로 모두 읽고 셌습니다.
 
 | 답에서 말한 것 | 30편 가운데 |
 | --- | --- |
@@ -19,6 +21,8 @@ AI가 추천한 산에서 해가 지기 전에 내려오려면 **늦어도 몇 �
 
 AI는 어느 산이 좋은지는 잘 말하지만, 그날 몇 시에 돌아서야 하는지는 거의 말하지 않습니다. 그 한 칸을 채웁니다.
 질문이 시각을 물은 것은 아닙니다. 읽고 센 결과는 `data/hand/count-2026-12-20.json`에 있습니다.
+
+질문 5개: [등산하기 가장 좋은 산은 어디인가?](https://www.genrank.com/ko-kr/q/mountains-hiking-ko), [초보자에게 가장 좋은 등산 코스는?](https://www.genrank.com/ko-kr/q/mountain-trails-beginners-ko), [단풍 구경하기 좋은 산 추천해 줘](https://www.genrank.com/ko-kr/q/travel-mountains-best-general), [겨울 눈꽃 산행하기 좋은 산 어디야?](https://www.genrank.com/ko-kr/q/travel-mountains-best-general-2), [경관이 가장 멋진 트레킹 명소는?](https://www.genrank.com/ko-kr/q/hiking-destinations-breathtaking-ko)
 
 한 주만으로는 모자라, 여러 주의 답을 규칙으로 세었습니다. 같은 질문 5개이고, 표는 갱신할 때 함께 바뀝니다.
 
@@ -54,6 +58,25 @@ AI는 어느 산이 좋은지는 잘 말하지만, 그날 몇 시에 돌아서�
 
 공식 입산 마감이 지난 출발이면 계산 결과보다 그 사실을 먼저, 가장 크게 보여 줍니다.
 오늘 길이 열렸는지는 판정하지 않고 공식 안내로 보냅니다.
+
+## 따로 열리는 주소
+
+산 19곳과 코스 100개에 저마다 주소, 제목, 설명, 공유 그림이 있습니다. 첫 화면 아래 「산과 코스 모두 보기」에서 모두 갈 수 있고, [sitemap.xml](https://aiuserthree.github.io/turnback-time/sitemap.xml)에도 있습니다.
+
+| 주소 | 화면 |
+| --- | --- |
+| https://aiuserthree.github.io/turnback-time/seorak/ | 설악산 코스 8개를 겨울과 여름으로 견주기 |
+| https://aiuserthree.github.io/turnback-time/halla/ | 한라산 코스 9개를 겨울과 여름으로 견주기 |
+| https://aiuserthree.github.io/turnback-time/seorak/osaek/ | 설악산 대청봉코스(오색)의 돌아설 시각 |
+| https://aiuserthree.github.io/turnback-time/halla/seongpanak/ | 한라산 성판악 코스의 돌아설 시각 |
+
+## 휴대폰 화면
+
+휴대폰 폭에서 먼저 만들었습니다. 답, 출발 시각 막대, 입산 마감, 산과 코스 고르기의 차례로 내려갑니다. 본문은 16px이고 가장 작은 글도 13px입니다. 폭 320, 375, 768, 1024, 1440px에서 가로 스크롤이 없는지 `test/ui.check.mjs`가 화면마다 봅니다.
+
+<!-- phone -->
+폭 390px 화면은 `npm run build && npm run phone`으로 찍습니다. Playwright가 있어야 합니다.
+<!-- /phone -->
 
 ## 셈하는 법
 
@@ -91,10 +114,33 @@ AI는 어느 산이 좋은지는 잘 말하지만, 그날 몇 시에 돌아서�
 | `GET /categories/{category}/rankings` | AI가 권한 산의 순위 |
 | `GET /questions/{slug}/results` | 답마다 해 지는 때, 내려올 시각, 입산 마감을 말했는지 세기 |
 
-답 원문은 저장하지 않고, 말했는지 여부와 규칙에 걸린 낱말만 남깁니다. 429와 503은 기다렸다가 다시 부르고, 하루나 한 달 한도를 다 쓰면 바로 멈춥니다. 실패하면 지난 자료로 화면을 만듭니다.
+답 원문은 저장하지 않고, 말했는지 여부와 규칙에 걸린 낱말만 남깁니다. 429와 503은 기다렸다가 다시 부르고, 하루나 한 달 한도를 다 쓰면 바로 멈춥니다.
 
 지금 화면의 순위와 답은 이 API로 받은 진짜 값입니다. 처음 받은 것은 2026년 12월 20일 주입니다. 화면에는 잰 주를 함께 적습니다.
 저장소를 복사해 쓸 때는 Secrets에 `GENRANK_API_KEY`를 넣고 Actions에서 「매주 갱신」을 실행하세요. `count_weeks`에 주 수를 적으면 지난 주의 답도 셉니다. 키도 받아 둔 자료도 없으면 `samples/`의 예시 순위를 쓰고, 화면에 「예시」라고 적힙니다.
+
+### 새 주가 나오면 다시 읽기
+
+<!-- updated -->
+마지막으로 받은 날은 **2026-12-24**(2026-12-20 주 값), 마지막으로 확인한 날은 **2026-12-24**입니다.
+<!-- /updated -->
+
+매주 월요일 10시(한국 시각)에 [매주 갱신](https://github.com/aiuserthree/turnback-time/actions/workflows/weekly.yml)이 돕니다. `lib/refresh.mjs`가 `/runs`에서 측정이 끝난 가장 새 주를 보고, 가진 자료와 다른 주이면 순위와 답을 다시 읽어 `data/`에 저장하고 화면을 새로 올립니다. 같은 주이면 확인한 날만 적습니다.
+화면에서는 순위와 답 세기 바로 아래에 받은 날, 다음 확인 날, 갱신 기록 링크가 나옵니다. 바뀐 자료는 [커밋 기록](https://github.com/aiuserthree/turnback-time/commits/main/data/site.json)에 남습니다.
+
+## 자료가 없거나 늦을 때
+
+| 일어난 일 | 화면에 나오는 것 | 만드는 곳 |
+| --- | --- | --- |
+| GenRank API가 20초 넘게 늦음, 연결 안 됨, 한도를 다 씀, 오류, 빈 답 | 모든 화면 맨 위에 받지 못한 날과 까닭, 지금 보이는 값의 주. 지난 값은 그대로 둠 | `lib/refresh.mjs`, `src/fresh.mjs` |
+| 갱신이 멈춰 16일 넘게 지난 주의 값 | 첫 화면과 코스 화면 맨 위에 「새 주의 값을 아직 받지 못했습니다」. 보는 날짜로 가림 | `src/fresh.mjs` |
+| 순위에 여기 실린 산이 없음 | 순위 표 자리에 찾지 못했다는 글과 GenRank.com 링크 | `src/view.mjs` |
+| 일부 답을 받지 못함 | 답 표의 그 칸에 「답 없음」, 합계에서 뺀 편 수 | `scripts/build.mjs` |
+| 고른 조건으로 다녀올 수 없음, 더 짧은 코스가 없음 | 「이날 이 빠르기로는 다녀올 수 없습니다」, 「더 짧은 코스가 이 산에는 없습니다」와 다음에 할 일 | `src/view.mjs` |
+| 셈에 쓸 파일을 3초 넘게 읽는 중 | 그림 바로 아래에 아직 읽고 있다는 글 | `src/load.js` |
+| 셈에 쓸 파일을 읽지 못함 | 그림 바로 아래에 알림과 「다시 읽기」 단추. 값을 고르는 칸은 잠금 | `src/load.js` |
+
+브라우저는 GenRank API를 부르지 않으므로 API 오류는 갱신할 때 기록해 두었다가 보여 줍니다. 앞의 다섯 가지는 `test/state.test.mjs`와 `test/pages.test.mjs`, 파일을 읽는 두 가지는 `test/ui.check.mjs`가 시험합니다.
 
 ## 돌려 보기
 
@@ -103,7 +149,7 @@ Node.js 22 이상이면 됩니다. 설치할 꾸러미가 없습니다.
 ```sh
 npm run data    # 자료를 data/site.json으로 모으기
 npm run build   # dist/에 화면 만들기. dist/index.html을 바로 열면 됩니다.
-npm test        # 계산과 자료 시험
+npm test        # 계산, 자료, 화면 HTML 시험
 npm run count -- 8   # 여러 주의 답 세기 (키가 있어야 함)
 ```
 
