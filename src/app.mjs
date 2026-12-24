@@ -1,13 +1,13 @@
 import { PACES, MARGINS, DOWN_RATIOS, clock, parseClock, validDate, dateLabel } from '../lib/plan.mjs';
 import { sunAltitude } from '../lib/sun.mjs';
 import { renderScene, sceneTone } from './scene.mjs';
+import { kstDay, noticeText, freshHtml } from './fresh.mjs';
 import { esc, compute, answerText, gateLine, facts, courseOptions, stepsHtml, notesHtml, sumHtml, shorterHtml, monthsHtml, officialHtml, rankHtml, rankedHtml, mainCourse, mountainCountHtml, shareText, icsText } from './view.mjs';
 
 const site = window.TURNBACK;
 const $ = (id) => document.getElementById(id);
 const root = document.body.dataset.root;
-const today = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-const state = { course: document.body.dataset.course, date: today(), depart: 540, pace: 'normal', margin: 60, ratio: 'same' };
+const state = { course: document.body.dataset.course, date: kstDay(), depart: 540, pace: 'normal', margin: 60, ratio: 'same' };
 
 // 주소에 담긴 값 읽기. 이상한 값은 버리고 알려 줍니다.
 const query = new URLSearchParams(location.search);
@@ -173,7 +173,10 @@ if (matchMedia('(prefers-reduced-motion: reduce)').matches) $('play').hidden = t
 fillCourses();
 update({ quiet: true });
 if (ignored) tell('주소에 담긴 값 가운데 읽지 못한 것이 있어 기본값으로 두었습니다.');
-const age = (Date.parse(today()) - Date.parse(site.genrank.count.week_start)) / 864e5;
-if (age > 16) $('old').hidden = false;
+// 화면을 만든 날이 아니라 보는 날로 자료가 오래됐는지 봅니다.
+$('notice').textContent = noticeText(site.genrank, kstDay());
+$('notice').hidden = !$('notice').textContent;
+for (const box of document.querySelectorAll('.fresh')) box.innerHTML = freshHtml(site.genrank, kstDay());
 let width = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== width) { width = innerWidth; fit(); if (!playing) draw(...rest()); } });
+window.turnbackReady();

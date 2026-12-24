@@ -2,6 +2,7 @@
 //   PLAYWRIGHT_DIR=/어디/node_modules node test/ui.check.mjs
 import { createRequire } from 'node:module';
 import fs from 'node:fs';
+import http from 'node:http';
 const req = createRequire(`${process.env.PLAYWRIGHT_DIR ?? new URL('../node_modules', import.meta.url).pathname}/`);
 const { chromium, webkit } = req('playwright');
 const url = (p, q = '') => new URL(`../dist/${p}`, import.meta.url).href + q;
@@ -122,6 +123,31 @@ once(async () => { // 자바스크립트 끔, 움직임 줄이기
   const a = await open(chrome, { javaScriptEnabled: false, viewport: { width: 375, height: 740 } }, 'seorak/osaek/index.html', ''); ok(/\d\d:\d\d|오르지/.test(await a.big()), '자바스크립트 없이 답이 보임'); await a.ctx.close();
   const b = await open(chrome, { reducedMotion: 'reduce' }, 'index.html', ''); ok(await b.page.isHidden('#play'), '움직임 줄이기'); await b.ctx.close();
 });
+// 자료 파일이 늦거나 오지 않음, 자료가 오래됨. 파일을 골라 막으려고 작은 서버로 엽니다.
+const slowFiles = {};
+const server = http.createServer(async (q, r) => {
+  const file = decodeURIComponent(new URL(q.url, 'http://x').pathname).slice(1);
+  const [, mode] = (q.headers.referer ?? '').match(/test=(\w+)/) ?? [];
+  if (mode === 'gone' && file.endsWith('data.js')) { r.writeHead(503).end(); return; }
+  if (mode === 'slow' && file.endsWith('data.js')) await new Promise((done) => { slowFiles.go = done; });
+  fs.readFile(new URL(`../dist/${file}`, import.meta.url), (e, body) => { r.writeHead(e ? 404 : 200, { 'content-type': file.endsWith('.js') ? 'text/javascript' : file.endsWith('.css') ? 'text/css' : 'text/html' }).end(body); });
+});
+if (part === 1) await new Promise((done) => { server.listen(0, '127.0.0.1', done); });
+const visit = async (w, q) => { const ctx = await chrome.newContext({ viewport: { width: w, height: 740 }, timezoneId: 'Asia/Seoul' }); const page = await ctx.newPage(); return { ctx, page, go: () => page.goto(`http://127.0.0.1:${server.address().port}/index.html${q}`, { waitUntil: 'commit' }) }; };
+for (const w of widths) once(async () => { // 읽지 못함
+  const { ctx, page, go } = await visit(w, '?test=gone'); await go(); await page.waitForSelector('#load:not([hidden])');
+  ok((await page.textContent('#load')).includes('읽지 못했습니다'), `${w} 자료 없음 알림`); ok(await page.isDisabled('#mountain') && await page.isDisabled('#time'), `${w} 고르는 칸 잠금`); ok(await page.isEnabled('#load button'), `${w} 다시 읽기`);
+  ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${w} 알림 가로 스크롤`);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/gone-${w}.png` }); await ctx.close();
+});
+once(async () => { // 늦게 옴
+  const { ctx, page, go } = await visit(375, '?test=slow'); await go(); await page.waitForSelector('#load:not([hidden])');
+  ok((await page.textContent('#load')).includes('아직 읽고 있습니다'), '늦음 알림'); slowFiles.go(); await page.waitForSelector('#load', { state: 'hidden' }); ok(await page.isEnabled('#mountain'), '다 읽으면 알림이 사라짐'); await ctx.close();
+});
+once(async () => { // 오래된 자료, 보는 날을 옮겨서
+  const { ctx, page, go } = await visit(375, ''); await page.clock.setFixedTime(new Date(Date.parse(site.genrank.count.week_start) + 20 * 864e5)); await go(); await page.waitForSelector('#notice:not([hidden])');
+  ok((await page.textContent('#notice')).includes('받지 못했습니다'), '오래된 자료 알림'); await ctx.close();
+});
 const safari = await webkit.launch().catch((e) => { console.log('사파리 엔진은 못 돌림:', e.message.split('\n')[0]); return null; });
 if (safari) once(async () => { const { ctx, page, errors, big } = await open(safari, { viewport: { width: 375, height: 740 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 }, 'index.html', '?d=2026-12-24&t=09:00'); ok(await big() === '12:35', '사파리 답'); ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), '사파리 가로 스크롤'); ok(!errors.length, `사파리 오류 ${errors}`); if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/safari.png`, fullPage: true }); await ctx.close(); });
 const queue = [...jobs]; const run = async () => { while (queue.length) { const job = queue.shift(); let timer; const limit = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`60초 넘게 멈춤 ${job.what ?? '조작 시험'}`)), 60000); }); try { await Promise.race([job(), limit]); } catch (e) { fails.push(`시험이 멈춤: ${e.message.split('\n').slice(0, 3).join(' ')}`); } clearTimeout(timer); } };
@@ -129,5 +155,6 @@ await Promise.all(Array.from({ length: 8 }, run));
 console.log(`확인 ${checks}개, 실패 ${fails.length}개`); for (const f of [...new Set(fails)].slice(0, 40)) console.log(' -', f);
 // 브라우저가 늦게 닫혀도 결과는 이미 적혔으니 5초만 기다립니다.
 setTimeout(() => process.exit(fails.length ? 1 : 0), 5000);
+server.close();
 await Promise.all([chrome.close(), safari?.close()]);
 process.exit(fails.length ? 1 : 0);

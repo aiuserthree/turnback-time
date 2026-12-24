@@ -7,6 +7,7 @@ import { sunAltitude } from '../lib/sun.mjs';
 import { questionUrl } from '../lib/links.mjs';
 import { renderScene, sceneTone } from '../src/scene.mjs';
 import * as V from '../src/view.mjs';
+import { kstDay, noticeText, freshHtml } from '../src/fresh.mjs';
 import { byNewest, readWeeks, sumWeeks } from '../lib/weeks.mjs';
 
 const root = new URL('../', import.meta.url);
@@ -14,8 +15,7 @@ const out = new URL(process.env.OUT_DIR ?? 'dist/', root);
 const read = (p) => fs.readFile(new URL(p, root), 'utf8');
 const site = JSON.parse(await read(process.env.SITE_DATA ?? 'data/site.json'));
 const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/$/, '');
-const kst = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
-const date = validDate(process.env.BUILD_DATE) ? process.env.BUILD_DATE : kst;
+const date = validDate(process.env.BUILD_DATE) ? process.env.BUILD_DATE : kstDay();
 const { esc, EXAMPLE } = V;
 const { count, ranking } = site.genrank;
 const monthDay = V.shortDate;
@@ -26,15 +26,20 @@ const skippedCount = site.skipped.reduce((n, x) => n + x.names.length, 0);
 const hasImage = new Set((await fs.readdir(new URL('public/og/', root))).map((f) => f.replace('.png', '')));
 
 // 브라우저용 묶음: import 줄과 export 낱말만 떼어 이어 붙입니다. 파일로 열어도 돌게 하려는 것입니다.
-const parts = await Promise.all(['lib/plan.mjs', 'lib/sun.mjs', 'lib/links.mjs', 'src/scene.mjs', 'src/view.mjs', 'src/app.mjs'].map(read));
+const parts = await Promise.all(['lib/plan.mjs', 'lib/sun.mjs', 'lib/links.mjs', 'src/scene.mjs', 'src/view.mjs', 'src/fresh.mjs', 'src/app.mjs'].map(read));
 const script = `(()=>{'use strict';\n${parts.map((p) => p.replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n')}\n})();\n`;
 new Function(script); // 문법이 깨졌으면 여기서 멈춥니다.
+const loader = await read('src/load.js');
 // 파일로 열 때는 index.html까지 적어야 열리고, 배포한 주소에서는 canonical과 같은 짧은 주소를 씁니다.
 const live = (text) => (SITE_URL ? text.replaceAll('/index.html', '/') : text);
 
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dde2e4'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23e2ffcc' stroke='%232d3329'/%3E%3Cpath d='M0 32L14 10L32 32z' fill='%23161b13'/%3E%3C/svg%3E";
 const radios = (name, list, on) => list.map(([value, text]) => `<label><input type="radio" name="${name}" value="${value}"${value === on ? ' checked' : ''}><span>${text}</span></label>`).join('');
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
+
+const notice = noticeText(site.genrank, date);
+const noticeHtml = `<p class="trial" id="notice" role="status"${notice ? '' : ' hidden'}>${notice}</p>`;
+const fresh = `<p class="fresh">${freshHtml(site.genrank, date)}</p>`;
 
 function countTable() {
   if (!count.answers.length) return '<p>이번 주 답을 아직 받지 못했습니다.</p>';
@@ -97,7 +102,7 @@ ${SITE_URL ? `<link rel="canonical" href="${SITE_URL}${path}">\n<meta property="
 </head>
 <body data-root="${rel}" data-course="${course.id}" data-site="${esc(SITE_URL)}">
 <a class="skip" href="#answer">답으로 바로 가기</a>
-${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</b>입니다. 코스와 입산 마감은 공식 자료입니다.</p>' : ''}
+${noticeHtml}
 <header><a class="mark" href="${rel}${home ? '' : 'index.html'}">돌아설 시각<small>해 지기 전에 산에서 내려오기</small></a><a class="btn" href="#how">셈하는 법</a></header>
 <main>
 <div id="scene" data-kind="${v.plan.kind}"${a.closed ? ' data-closed' : ''} data-tone="${sceneTone(sunAltitude(date, at, v.mountain.lat, v.mountain.lon))}">
@@ -105,6 +110,7 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 <div id="answer" tabindex="-1"><h1 id="where">${esc(`${course.mountain} ${course.name}`)}</h1><p id="label">${a.label}</p><p id="big">${a.big}</p></div>
 <span id="moment" aria-hidden="true"></span><button type="button" class="btn" id="play">하루 미리 보기</button>
 </div>
+<p class="trial" id="load" role="status" data-at="${dateLabel(date)} 09:00" hidden></p>
 <p class="sr" id="say" aria-live="polite"></p>
 <div class="tool">
 <div class="depart"><div class="top"><label for="time">출발 시각</label><input type="time" id="time" value="09:00" step="300"></div>
@@ -129,10 +135,10 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 <div><h3 class="first">같은 시각에 나서도 되는 더 짧은 코스</h3><div id="shorter">${V.shorterHtml(site, s, v)}</div>
 <h3 style="margin-top:40px">통제되었는지는 공식 안내에서</h3><p>날씨나 산불로 길이 닫히는지는 여기서 알 수 없습니다. 떠나는 날 아침에 확인하세요.</p><ul id="official" class="list">${V.officialHtml(site, v)}</ul></div></div>
 </section>
-${home && Object.keys(ranking.ranks).length ? `<section id="now"><h2>AI가 권한 산, 늦어도 몇 시에 나서야 하나</h2>
+${home ? `<section id="now"><h2>AI가 권한 산, 늦어도 몇 시에 나서야 하나</h2>
 <p>위에서 고른 날짜와 빠르기, 여유로 산마다 대표 코스를 셈했습니다. 순위는 AI가 얼마나 자주, 먼저 말했는지이고 산이 쉽거나 좋다는 뜻이 아닙니다.</p>
 <div id="ranked">${V.rankedHtml(site, s, rel)}</div>
-<p class="src">순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 출처: ${link(ranking.url, 'GenRank.com 산 순위')}. 순위를 누르면 그 산의 GenRank.com 화면이 열립니다. 빠진 순위는 코스 이름이거나 우리 자료에 없는 산입니다. 시각은 공식 코스 자료와 해 지는 시각으로 우리가 셈했습니다.</p></section>
+<p class="src">순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 출처: ${link(ranking.url, 'GenRank.com 산 순위')}. 순위를 누르면 그 산의 GenRank.com 화면이 열립니다. 빠진 순위는 코스 이름이거나 우리 자료에 없는 산입니다. 시각은 공식 코스 자료와 해 지는 시각으로 우리가 셈했습니다.</p>${fresh}</section>
 ` : ''}<section class="line"><h2>${V.countTitle(sum)}</h2><div class="cols"><div>
 <p>GenRank.com은 산을 묻는 질문 ${count.questions.length}개를 매주 여러 AI에게 묻습니다. ${sum.weeks > 1 ? `${monthDay(sum.from)} 주부터 ${monthDay(sum.to)} 주까지 ${sum.weeks}주 동안` : `${monthDay(sum.to)} 주에`} 나온 답 <b>${sum.answers}편</b>을 같은 규칙으로 셌습니다.</p>
 <ul class="count"><li><b>${sum.sunset}<i>편</i></b><span>해가 언제 지는지, 일찍 진다고 말한 답</span></li><li><b>${sum.descend}<i>편</i></b><span>몇 시까지 내려오라고 말한 답</span></li><li><b>${sum.closing}<i>편</i></b><span>입산 마감이나 통제, 입산 시간을 말한 답</span></li></ul>
@@ -141,7 +147,7 @@ ${weekTable()}
 <p class="src">${panelNote}${missingNote}정해 둔 낱말로 가리는 규칙이라 「입산 통제 여부를 확인하세요」 같은 말도 셉니다. 센 값은 이 화면이 낸 것이고 GenRank.com의 결과가 아닙니다.</p>
 <p id="mountain-count">${V.mountainCountHtml(site, v)}</p>
 </div><div>${countTable()}
-<p class="src">${week} 주에 잰 답. ${V.sourceHtml(site.genrank)}. 답은 각 AI가 만든 것이고 GenRank.com의 의견이 아닙니다. <span id="old" hidden>새 주의 값을 아직 받지 못해 지난 값을 보여 주고 있습니다.</span></p></div></div>
+<p class="src">${week} 주에 잰 답. ${V.sourceHtml(site.genrank)}. 답은 각 AI가 만든 것이고 GenRank.com의 의견이 아닙니다.</p>${fresh}</div></div>
 </section>
 <section class="line"><h2>달마다 늦어도 몇 시에 나서야 하나</h2>
 <p>위에서 고른 코스와 빠르기, 여유로 셈했습니다. 날짜는 달마다 15일입니다.</p>
@@ -180,6 +186,7 @@ ${site.mountains.map((x) => `<details${x.name === course.mountain ? ' open' : ''
 </main>
 <footer>출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}. 고른 값은 이 화면 밖으로 보내지 않습니다. ${dateLabel(date)}에 만든 화면입니다.</footer>
 <noscript><p class="trial">자바스크립트가 꺼져 있어 값을 바꿀 수 없습니다. 위에 보이는 것은 ${dateLabel(date)} 09:00 출발로 셈한 값입니다.</p></noscript>
+<script>${loader}</script>
 <script src="${rel}assets/data.js"></script>
 <script src="${rel}assets/app.js"></script>
 </body>
@@ -217,12 +224,12 @@ ${SITE_URL ? `<link rel="canonical" href="${SITE_URL}/${m.slug}/">\n<meta proper
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
-${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</b>입니다. 코스와 입산 마감은 공식 자료입니다.</p>' : ''}
+${noticeHtml}
 <header><a class="mark" href="../index.html">돌아설 시각<small>해 지기 전에 산에서 내려오기</small></a><a class="btn" href="../index.html#how">셈하는 법</a></header>
 <main><section class="line"><h1 class="h2">${esc(m.name)}, 늦어도 몇 시에 나서야 하나</h1>
 <p>코스 끝까지 갔다가 해 지기 1시간 전에 산 아래로 내려오는 때에서 거꾸로 셈했습니다. 입산 마감이 더 이르면 그 시각에 맞췄습니다. 코스를 누르면 날짜와 출발 시각을 바꿔 볼 수 있습니다.</p>
 <table class="mts"><thead><tr><th scope="col">코스</th><th scope="col">겨울<br>12월 22일</th><th scope="col">여름<br>6월 21일</th></tr></thead><tbody>${list.map((c) => `<tr><th scope="row"><a href="../${c.id}/index.html">${esc(c.name)}</a><small>${esc(c.goal)}, ${V.official(c)}</small></th><td>${at(c, `${y}-12-22`)}</td><td>${at(c, `${y}-06-21`)}</td></tr>`).join('')}</tbody></table>
-<h2 class="h3">AI의 답에서 ${esc(m.name)}</h2><p>${V.rankHtml(site, v)}</p><p>${V.mountainCountHtml(site, v)}</p>
+<h2 class="h3">AI의 답에서 ${esc(m.name)}</h2><p>${V.rankHtml(site, v)}</p><p>${V.mountainCountHtml(site, v)}</p>${fresh}
 <h2 class="h3">통제되었는지는 공식 안내에서</h2><ul class="list">${V.officialHtml(site, v)}</ul></section>
 <section class="line"><h2>다른 산</h2><ul class="hop">${site.mountains.filter((x) => x !== m).map((x) => `<li><a href="../${x.slug}/index.html">${esc(x.name)}</a></li>`).join('')}</ul></section></main>
 <footer>출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}, 국립공원공단, 한라산국립공원관리소. ${dateLabel(date)}에 만든 화면입니다. 현장 안내와 통제가 먼저입니다.</footer>
