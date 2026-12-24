@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { refresh } from '../lib/echo.mjs';
 import { makeFacts } from '../lib/facts.mjs';
-import { createClient } from '../lib/genrank.mjs';
+import { QUESTIONS, createClient } from '../lib/genrank.mjs';
 import { freshHtml, nextCheck, noticeText } from '../src/fresh.mjs';
 import { answerText, compute, goHtml, shorterHtml } from '../src/trip.mjs';
 
@@ -13,6 +13,7 @@ const s = { course: 'seorak/osaek', date: '2026-12-24', depart: 540, pace: 'norm
 // 시험이 자료의 날짜에 매이지 않게 12월 20일 주 하나만 있는 자료로 고정합니다.
 const week = '2026-12-20';
 const before = {
+  questions: QUESTIONS,
   status: { fetched_at: '2026-12-24T02:31:13Z', checked_at: '2026-12-24T02:31:13Z', problem: null },
   weeks: [{ week_start: week, rule: 2, answers: 1, models: [{ id: 'a', name: 'A', answers: 1 }], missing: [], said: {}, near: {}, listed: {} }],
   reference: { question: { slug: 'q', text: 'ㄱ' }, weeks: [{ week_start: week, rule: 2, answers: 0, models: [], missing: [], said: {}, near: {}, listed: {} }] },
