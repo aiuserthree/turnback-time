@@ -1,6 +1,6 @@
 {
  "note": "산 이름이 나온 답을 센 값입니다. 우리가 센 것이고 GenRank.com의 결과가 아닙니다. weeks[].said[산][AI]는 그 산이 나온 질문의 번호(questions의 차례, 0부터)라서 길이가 곧 편수입니다. near는 산 이름 없이 그 산의 명소(봉우리, 절)만 나온 답이고 said에 넣지 않았습니다. listed는 GenRank가 뽑은 이름 목록으로 센 편수이며 견주는 데만 씁니다. reference는 산이 아니라 국립공원을 물은 질문이라 weeks에 더하지 않습니다. 이름이 나왔는지만 보므로 권했는지는 가리지 않습니다.",
- "status": {"fetched_at": "2026-12-24T06:49:16.000Z", "checked_at": "2026-12-24T06:49:16.000Z", "problem": null},
+ "status": {"fetched_at": "2026-12-24T06:49:16.000Z", "checked_at": "2026-12-24T07:47:47.092Z", "problem": null},
  "questions": [
   {"slug": "mountains-hiking-ko", "text": "등산하기 가장 좋은 산은 어디인가?"},
   {"slug": "mountain-trails-beginners-ko", "text": "초보자에게 가장 좋은 등산 코스는?"},
