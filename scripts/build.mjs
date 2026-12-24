@@ -1,5 +1,6 @@
 // data/site.json을 읽어 dist/에 정적 화면을 만듭니다. 바깥 꾸러미를 쓰지 않습니다.
 //   SITE_URL=https://... node scripts/build.mjs
+// 시험에서는 SITE_DATA로 다른 자료를, OUT_DIR로 다른 폴더를 씁니다.
 import fs from 'node:fs/promises';
 import { PACES, MARGINS, DOWN_RATIOS, clock, span, dateLabel, validDate } from '../lib/plan.mjs';
 import { sunAltitude } from '../lib/sun.mjs';
@@ -9,9 +10,9 @@ import * as V from '../src/view.mjs';
 import { byNewest, readWeeks, sumWeeks } from '../lib/weeks.mjs';
 
 const root = new URL('../', import.meta.url);
-const out = new URL('dist/', root);
+const out = new URL(process.env.OUT_DIR ?? 'dist/', root);
 const read = (p) => fs.readFile(new URL(p, root), 'utf8');
-const site = JSON.parse(await read('data/site.json'));
+const site = JSON.parse(await read(process.env.SITE_DATA ?? 'data/site.json'));
 const SITE_URL = (process.env.SITE_URL ?? '').replace(/\/$/, '');
 const kst = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(new Date());
 const date = validDate(process.env.BUILD_DATE) ? process.env.BUILD_DATE : kst;
@@ -28,6 +29,8 @@ const hasImage = new Set((await fs.readdir(new URL('public/og/', root))).map((f)
 const parts = await Promise.all(['lib/plan.mjs', 'lib/sun.mjs', 'src/scene.mjs', 'src/view.mjs', 'src/app.mjs'].map(read));
 const script = `(()=>{'use strict';\n${parts.map((p) => p.replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n')}\n})();\n`;
 new Function(script); // 문법이 깨졌으면 여기서 멈춥니다.
+// 파일로 열 때는 index.html까지 적어야 열리고, 배포한 주소에서는 canonical과 같은 짧은 주소를 씁니다.
+const live = (text) => (SITE_URL ? text.replaceAll('/index.html', '/') : text);
 
 const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dde2e4'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23e2ffcc' stroke='%232d3329'/%3E%3Cpath d='M0 32L14 10L32 32z' fill='%23161b13'/%3E%3C/svg%3E";
 const radios = (name, list, on) => list.map(([value, text]) => `<label><input type="radio" name="${name}" value="${value}"${value === on ? ' checked' : ''}><span>${text}</span></label>`).join('');
@@ -84,6 +87,9 @@ function page({ course, home }) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${image}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="돌아설 시각">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 ${SITE_URL ? `<link rel="canonical" href="${SITE_URL}${path}">\n<meta property="og:url" content="${SITE_URL}${path}">\n` : ''}<link rel="icon" href="${ICON}">
@@ -166,7 +172,10 @@ ${weekTable()}
 <p style="margin-top:16px">국립공원공단 파일의 코스 ${site.sources.knps.rows}개 가운데 ${site.sources.knps.rows - skippedCount}개만 씁니다. 되돌아 내려오는 셈에 맞지 않거나, 적힌 시간이 편도인지 분명하지 않은 ${skippedCount}개는 뺐습니다.</p>
 ${home ? `<details id="skipped"><summary>뺀 코스와 이유 보기</summary>${site.skipped.map((x) => `<h3>${esc(x.why)} ${x.names.length}개</h3><p>${x.names.map(esc).join(', ')}</p>`).join('')}</details>` : `<p><a href="${rel}index.html#skipped">뺀 코스와 이유 보기</a></p>`}
 </section>
-<section class="line" id="all"><h2>산과 코스 모두 보기</h2>${site.mountains.map((x) => `<details${x.name === course.mountain ? ' open' : ''}><summary>${esc(x.name)} <span>${V.coursesOf(site, x.name).length}개</span></summary><p><a href="${rel}${x.slug}/index.html">${esc(x.name)} 코스를 겨울과 여름으로 견주기</a></p><ul class="list many">${V.coursesOf(site, x.name).map((c) => `<li><a href="${rel}${c.id}/index.html">${esc(c.name)}</a><span>${esc(c.goal)}, ${c.km}km, ${V.official(c)}</span></li>`).join('')}</ul></details>`).join('')}</section>
+<section class="line" id="all"><h2>산과 코스 모두 보기</h2>
+<p>산을 누르면 코스마다 겨울과 여름에 늦어도 몇 시에 나서야 하는지 견줍니다. 아래 칸을 펼치면 코스마다 따로 열리는 주소가 있습니다.</p>
+<ul class="hop">${site.mountains.map((x) => `<li><a href="${rel}${x.slug}/index.html">${esc(x.name)} 코스 ${V.coursesOf(site, x.name).length}개</a></li>`).join('')}</ul>
+${site.mountains.map((x) => `<details${x.name === course.mountain ? ' open' : ''}><summary>${esc(x.name)} <span>${V.coursesOf(site, x.name).length}개</span></summary><ul class="list many">${V.coursesOf(site, x.name).map((c) => `<li><a href="${rel}${c.id}/index.html">${esc(c.name)}</a><span>${esc(c.goal)}, ${c.km}km, ${V.official(c)}</span></li>`).join('')}</ul></details>`).join('')}</section>
 </main>
 <footer>출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}. 고른 값은 이 화면 밖으로 보내지 않습니다. ${dateLabel(date)}에 만든 화면입니다.</footer>
 <noscript><p class="trial">자바스크립트가 꺼져 있어 값을 바꿀 수 없습니다. 위에 보이는 것은 ${dateLabel(date)} 09:00 출발로 셈한 값입니다.</p></noscript>
@@ -198,6 +207,9 @@ function mountainPage(m) {
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:image" content="${SITE_URL ? `${SITE_URL}/` : '../'}og/${hasImage.has(m.slug) ? m.slug : 'home'}.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="돌아설 시각">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
 ${SITE_URL ? `<link rel="canonical" href="${SITE_URL}/${m.slug}/">\n<meta property="og:url" content="${SITE_URL}/${m.slug}/">\n` : ''}<link rel="icon" href="${ICON}">
@@ -220,18 +232,18 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 
 await fs.rm(out, { recursive: true, force: true });
 await fs.mkdir(new URL('assets/', out), { recursive: true });
-await fs.writeFile(new URL('assets/app.js', out), script);
+await fs.writeFile(new URL('assets/app.js', out), live(script));
 // 화면마다 되풀이하지 않게 자료는 한 파일로 둡니다.
 const slim = { officialKnps: site.officialKnps, gates: site.gates, mountains: site.mountains, courses: site.courses, genrank: { sample: site.genrank.sample, ranking, count: { week_start: count.week_start, answers: count.answers.map(({ mountains, descend }) => ({ mountains, descend })) } } };
 await fs.writeFile(new URL('assets/data.js', out), `window.TURNBACK=${JSON.stringify(slim)};\n`);
 await fs.writeFile(new URL('assets/style.css', out), await read('src/style.css'));
 await fs.cp(new URL('public/', root), out, { recursive: true });
-await fs.writeFile(new URL('index.html', out), page({ course: site.courses.find((c) => c.id === 'seorak/osaek') ?? site.courses[0], home: true }));
+await fs.writeFile(new URL('index.html', out), live(page({ course: site.courses.find((c) => c.id === 'seorak/osaek') ?? site.courses[0], home: true })));
 for (const course of site.courses) {
   await fs.mkdir(new URL(`${course.id}/`, out), { recursive: true });
-  await fs.writeFile(new URL(`${course.id}/index.html`, out), page({ course }));
+  await fs.writeFile(new URL(`${course.id}/index.html`, out), live(page({ course })));
 }
-for (const m of site.mountains) await fs.writeFile(new URL(`${m.slug}/index.html`, out), mountainPage(m));
+for (const m of site.mountains) await fs.writeFile(new URL(`${m.slug}/index.html`, out), live(mountainPage(m)));
 if (SITE_URL) {
   await fs.writeFile(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.mountains.map((m) => `${m.slug}/`), ...site.courses.map((c) => `${c.id}/`)].map((p) => `<url><loc>${SITE_URL}/${p}</loc><lastmod>${date}</lastmod></url>`).join('')}</urlset>\n`);
 }
