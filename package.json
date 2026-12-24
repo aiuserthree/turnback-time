@@ -1,16 +1,13 @@
 {
   "name": "turnback-time",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "해 지기 전에 산에서 내려오려면 몇 시에 돌아서야 하는지 알려 주는 화면",
+  "description": "대답 없는 산 - 산 이름을 부르면 AI 답에 나온 만큼 메아리가 돌아오고, 덜 불린 산의 길을 찾아 주는 화면",
   "engines": { "node": ">=22" },
   "scripts": {
-    "data": "node scripts/update-data.mjs",
-    "count": "node scripts/count-weeks.mjs",
-    "echo": "node scripts/count-echo.mjs",
+    "data": "node scripts/update.mjs",
     "build": "node scripts/build.mjs",
-    "phone": "node scripts/phone.mjs",
     "test": "node --test test/*.test.mjs"
   }
 }

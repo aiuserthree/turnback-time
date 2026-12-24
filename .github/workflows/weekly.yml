@@ -6,13 +6,6 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      count_weeks:
-        description: '답 세기를 할 주 수 (0이면 건너뜀)'
-        default: '0'
-      echo_weeks:
-        description: '산마다 나온 횟수를 셀 주 수 (0이면 건너뜀. 적으면 이번 주 자료는 받지 않고 횟수만 셈)'
-        default: '0'
 
 permissions:
   contents: write
@@ -33,44 +26,23 @@ jobs:
         with:
           node-version: 24
 
-      - name: 자료 받기
-        if: github.event_name != 'push' && (inputs.echo_weeks || '0') == '0'
-        env:
-          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-        run: node scripts/update-data.mjs
-
-      - name: 여러 주 답 세기
-        if: github.event_name == 'workflow_dispatch' && inputs.count_weeks != '0'
-        env:
-          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
-          WEEKS: ${{ inputs.count_weeks }}
-        shell: bash # 이렇게 적어야 앞 명령이 실패했을 때 멈춥니다.
-        run: node scripts/count-weeks.mjs "$WEEKS" | tee -a "$GITHUB_STEP_SUMMARY"
-
-      - name: 산마다 나온 횟수 세기
-        if: github.event_name == 'workflow_dispatch' && inputs.echo_weeks != '0'
+      # 아직 세지 않은 주만 받습니다. 세는 규칙(lib/echo.mjs의 RULE)이 바뀌었으면 최근 8주를 다시 셉니다.
+      - name: 새 주의 답 받기
+        if: github.event_name != 'push'
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
           GENRANK_RPM: '20' # 한도는 1분 30건
-          WEEKS: ${{ inputs.echo_weeks }}
-        shell: bash
-        run: node scripts/count-echo.mjs "$WEEKS" | tee -a "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4 # 아래 시험이 떨어져도 센 값을 잃고 다시 부르지 않게 둡니다. 횟수만 있습니다.
-        if: github.event_name == 'workflow_dispatch' && inputs.echo_weeks != '0'
-        with:
-          name: echo
-          path: data/echo.json
-          retention-days: 7
+        run: node scripts/update.mjs
 
       - name: 시험
         run: node --test test/*.test.mjs
 
-      - name: 바뀐 자료 남기기
+      - name: 바뀐 자료와 README 남기기
         if: github.event_name != 'push'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data README.md
+          git add data/echo.json README.md
           git diff --cached --quiet || (git commit -m '이번 주 자료' && git push)
 
       # 화면은 main에서만 올립니다. 다른 가지에서 돌리면 자료만 그 가지에 남습니다.
