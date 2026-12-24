@@ -38,6 +38,39 @@ test('예시 응답에서 끝난 주를 고르고 실패한 답은 빼고 셈', 
   assert.equal(w.missing.length, 5);
   assert.ok(!JSON.stringify(w).includes('권합니다'), '답 원문이 남으면 안 됨');
 });
+test('여러 주: /runs에 주 수를 넘김, 합계, README 표', async () => {
+  let asked; const c = createClient({ key: 'test-key', wait: async () => {}, fetchImpl: async (u) => { asked = new URL(u); return new Response('{"runs":[]}'); } });
+  await c.runs(9); assert.equal(asked.searchParams.get('weeks'), '9');
+  const W = await import('../lib/weeks.mjs');
+  const list = JSON.parse(fs.readFileSync(new URL('../data/weeks.json', import.meta.url))).weeks;
+  const sum = W.sumWeeks(list);
+  assert.equal(sum.answers, list.reduce((n, w) => n + w.answers, 0)); assert.equal(sum.weeks, new Set(list.map((w) => w.week_start)).size); assert.ok(sum.from <= sum.to);
+  for (const w of list) for (const k of ['sunset', 'descend', 'closing']) assert.ok(w[k] >= 0 && w[k] <= w.answers, `${w.week_start} ${k}`);
+  const readme = fs.readFileSync(new URL('../README.md', import.meta.url), 'utf8');
+  assert.equal(W.fillReadme(readme, list), readme, 'README의 표가 weeks.json과 같아야 함'); assert.ok(readme.includes(`**${sum.answers}편**`));
+  assert.equal(W.sumWeeks([]), null); assert.equal(W.fillReadme(readme, []), readme);
+});
+test('규칙에 걸린 낱말만 남김', async () => {
+  const { matchedWords } = await import('../lib/count.mjs');
+  assert.deepEqual(matchedWords('산이 좋습니다. 입산 통제 여부를 확인하세요. 오후 4시 전에 하산하세요.'), { descend: '하산, 4시', closing: '입산 통제 여부' });
+  assert.deepEqual(matchedWords('설악산을 권합니다.'), {});
+  for (const t of ['해가 일찍 집니다.', '입산 시간 제한이 있습니다.', '일몰 명소입니다.', '정오에는 돌아서세요.', '탐방로 통제 여부를 보세요.']) {
+    const a = classifyAnswer(t); assert.deepEqual(Object.keys(matchedWords(t)), Object.keys(a).filter((k) => a[k]), t);
+  }
+});
+test('AI 순위에 있는 산: 순위 차례, 첫 문장의 수가 표와 같음', async () => {
+  const V = await import('../src/view.mjs');
+  for (const date of ['2026-12-22', '2027-03-15', '2027-06-21']) {
+    const list = V.ranked(site, { ...s, date });
+    assert.equal(list.length, site.mountains.filter((m) => site.genrank.ranking.ranks[m.name]).length);
+    assert.ok(list.every((x, i) => !i || x.rank > list[i - 1].rank));
+    for (const { v, last } of list) if (last != null) { assert.equal(compute(site, { ...s, date, course: v.course.id, depart: last }).plan.kind, 'goal', v.course.id); }
+    const html = V.rankedHtml(site, { ...s, date }); const late = list.filter((x) => x.last == null || x.last < 540).length;
+    assert.ok(late ? html.includes(`${list.length}곳 가운데 ${late}곳`) : html.includes('곳 모두')); assert.doesNotMatch(html, /NaN|undefined|null/);
+  }
+  assert.ok(V.mountainCountHtml(site, { mountain: { name: '변산반도' } }).includes('변산반도를'));
+  assert.ok(V.mountainCountHtml(site, { mountain: { name: '설악산' } }).includes('설악산을'));
+});
 test('재지 않은 주(404)는 건너뜀', async () => {
   const w = await collectWeek({ results: async () => { throw new GenRankError(404, 'WEEK_NOT_MEASURED'); } }, '2020-01-05', []);
   assert.equal(w.answers.length, 0); assert.equal(w.missing.length, 5);

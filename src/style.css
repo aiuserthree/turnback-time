@@ -129,6 +129,20 @@ summary span{font-weight:400;margin-left:4px}
 #skipped{margin-top:24px}#skipped p{font-size:15px}#skipped[open]{padding-bottom:24px}
 #all ul{padding-bottom:16px}#all li{padding:6px 0;break-inside:avoid}#all li a{padding:2px 0}#all li span{display:block;font-size:14px;line-height:1.45}
 footer{padding:24px var(--pad) 40px;border-top:1px solid var(--char);font-size:14px}
+td small,th small{display:block;font-size:14px;line-height:1.4;font-weight:400}
+.lead{font-size:20px;line-height:1.5;margin-top:24px}
+#ranked table,.mts,.wk{margin-top:24px}
+#rt th,#rt td,.mts th,.mts td{vertical-align:middle}
+#rt th[scope=row],.mts th[scope=row]{padding-left:4px;font-weight:700}
+#rt thead th:nth-child(2),.mts thead th:first-child{text-align:left}
+#rt td:first-child{width:76px}.mts td{width:27%}
+#rt .t,.mts td{font:700 24px/1.2 var(--digits)}
+#rt a,.mts a,.fix thead a{display:inline-block;padding:4px 2px;margin-left:-2px}
+#rt .early{background:var(--mint)}
+.wk thead th:first-child{width:24%;text-align:left;padding-left:0}
+.h2{font-size:clamp(30px,8vw,48px);font-weight:800;line-height:1.12;letter-spacing:-.04em;margin-bottom:24px;max-width:15em}
+.h3{font-size:18px;line-height:1.4;margin:40px 0 8px;letter-spacing:-.01em}
+.hop{display:flex;flex-wrap:wrap;gap:4px 20px}.hop a{display:inline-block;padding:8px 0}
 @media (min-width:900px){
  .tool{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px 67px}
  .depart{grid-column:1/-1}

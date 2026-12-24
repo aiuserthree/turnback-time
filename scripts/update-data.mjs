@@ -5,6 +5,7 @@ import fs from 'node:fs/promises';
 import { createClient, createSampleClient, completedWeeks, GenRankError, categoryUrl } from '../lib/genrank.mjs';
 import { collectWeek } from '../lib/collect.mjs';
 import { tally } from '../lib/count.mjs';
+import { readWeeks, saveWeeks, weekRow } from '../lib/weeks.mjs';
 
 const root = new URL('../', import.meta.url);
 const json = async (path) => JSON.parse(await fs.readFile(new URL(path, root), 'utf8'));
@@ -37,6 +38,8 @@ if (process.env.GENRANK_API_KEY) {
       const ranking = rankingOf(await client.rankings(week));
       const count = { ...(await collectWeek(client, week, names)), by: 'rule' };
       if (!count.answers.length) throw new GenRankError(404, 'NO_ANSWERS');
+      const weeks = await readWeeks(root);
+      if (!weeks.some((w) => w.week_start === week)) await saveWeeks(root, [...weeks, weekRow(week, count)]);
       genrank = { sample: false, fetched_at: new Date().toISOString(), ranking, count };
       console.log(`${week} 주 답 ${count.total.answers}편을 읽었습니다. 부른 횟수 ${client.calls()}번.`);
     }

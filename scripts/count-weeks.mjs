@@ -4,6 +4,7 @@
 import fs from 'node:fs/promises';
 import { createClient, createSampleClient, completedWeeks, GenRankError } from '../lib/genrank.mjs';
 import { collectWeek } from '../lib/collect.mjs';
+import { byNewest, readWeeks, saveWeeks, weekRow } from '../lib/weeks.mjs';
 
 const root = new URL('../', import.meta.url);
 const sample = process.argv.includes('--sample');
@@ -19,24 +20,30 @@ const client = sample
   ? createSampleClient(new URL('samples/genrank/', root))
   : createClient({ key: process.env.GENRANK_API_KEY, perMinute: Number(process.env.GENRANK_RPM) || 10, log: console.log });
 
-const file = new URL('data/weeks.json', root);
-const saved = sample ? [] : await fs.readFile(file, 'utf8').then((t) => JSON.parse(t).weeks, () => []);
+const saved = sample ? [] : await readWeeks(root);
 const byWeek = new Map(saved.map((w) => [w.week_start, w]));
-const weeks = completedWeeks(await client.runs()).slice(0, want);
+// 이번 주가 아직 재는 중일 수 있어 한 주 더 물어봅니다.
 let stopped = null;
+const why = (error) => (error instanceof GenRankError ? error.message : error.name);
+const runs = await client.runs(Math.min(26, want + 1)).catch((error) => { stopped = why(error); return {}; });
+const weeks = completedWeeks(runs).slice(0, want);
+if (!stopped) console.log(`${want}주를 부탁했고, 다 잰 주는 ${weeks.length}주입니다.`);
 for (const week of weeks) {
-  if (byWeek.has(week)) continue; // 이미 센 주는 다시 부르지 않습니다.
+  if (byWeek.get(week)?.hits) continue; // 이미 센 주는 다시 부르지 않습니다. 걸린 낱말이 없는 옛 값만 다시 셉니다.
   try {
-    const { answers, missing, total } = await collectWeek(client, week, names);
-    if (!answers.length) { console.log(`${week}: 답이 없습니다.`); continue; }
-    byWeek.set(week, { week_start: week, ...total, missing: missing.length });
+    const got = await collectWeek(client, week, names);
+    if (!got.answers.length) { console.log(`${week}: 답이 없습니다.`); continue; }
+    byWeek.set(week, weekRow(week, got));
   } catch (error) {
-    stopped = error instanceof GenRankError ? error.message : error.name;
+    stopped = why(error);
     break;
   }
 }
-const list = [...byWeek.values()].sort((a, b) => (a.week_start < b.week_start ? 1 : -1));
+const list = byNewest([...byWeek.values()]);
 console.log('주          답  해 지는 때  내려올 시각  입산 마감  빠진 답');
 for (const w of list) console.log(`${w.week_start}  ${w.answers}  ${w.sunset}  ${w.descend}  ${w.closing}  ${w.missing}`);
-if (!sample) await fs.writeFile(file, `${JSON.stringify({ weeks: list }, null, 1)}\n`);
-if (stopped) { console.log(`도중에 멈췄습니다: ${stopped}. 센 주까지는 적어 두었습니다.`); process.exitCode = 1; }
+console.log('\n규칙에 걸린 낱말 (최신 주는 공개 화면의 답과 맞춰 볼 수 있음)');
+for (const w of list) for (const h of w.hits ?? []) if (h.closing || h.descend) console.log(`${w.week_start}  ${h.question}  ${h.model}  ${[h.descend, h.closing].filter(Boolean).join(' / ')}`);
+if (!sample) await saveWeeks(root, list);
+// 한도를 다 써서 멈춰도 센 주는 남기고, 화면 만들기는 이어 갑니다.
+if (stopped) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}답 세기가 도중에 멈췄습니다: ${stopped}. 센 주까지는 적어 두었습니다.`);

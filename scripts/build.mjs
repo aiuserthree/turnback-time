@@ -6,6 +6,7 @@ import { sunAltitude } from '../lib/sun.mjs';
 import { questionUrl } from '../lib/genrank.mjs';
 import { renderScene, sceneTone } from '../src/scene.mjs';
 import * as V from '../src/view.mjs';
+import { byNewest, readWeeks, sumWeeks } from '../lib/weeks.mjs';
 
 const root = new URL('../', import.meta.url);
 const out = new URL('dist/', root);
@@ -16,7 +17,10 @@ const kst = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Seoul' }).format(
 const date = validDate(process.env.BUILD_DATE) ? process.env.BUILD_DATE : kst;
 const { esc, EXAMPLE } = V;
 const { count, ranking } = site.genrank;
-const monthDay = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
+const monthDay = V.shortDate;
+const weeks = byNewest(await readWeeks(root));
+// 여러 주를 센 값이 없으면 이번 주 값만 보여 줍니다.
+const sum = sumWeeks(weeks) ?? { ...count.total, missing: 0, weeks: 1, from: count.week_start, to: count.week_start };
 const skippedCount = site.skipped.reduce((n, x) => n + x.names.length, 0);
 const hasImage = new Set((await fs.readdir(new URL('public/og/', root))).map((f) => f.replace('.png', '')));
 
@@ -25,6 +29,7 @@ const parts = await Promise.all(['lib/plan.mjs', 'lib/sun.mjs', 'src/scene.mjs',
 const script = `(()=>{'use strict';\n${parts.map((p) => p.replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n')}\n})();\n`;
 new Function(script); // 문법이 깨졌으면 여기서 멈춥니다.
 
+const ICON = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dde2e4'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23e2ffcc' stroke='%232d3329'/%3E%3Cpath d='M0 32L14 10L32 32z' fill='%23161b13'/%3E%3C/svg%3E";
 const radios = (name, list, on) => list.map(([value, text]) => `<label><input type="radio" name="${name}" value="${value}"${value === on ? ' checked' : ''}><span>${text}</span></label>`).join('');
 const link = (url, text) => `<a href="${url}" target="_blank" rel="noopener">${text}</a>`;
 
@@ -36,8 +41,17 @@ function countTable() {
     const said = [a.sunset && '해', a.descend && '시각', a.closing && '마감'].filter(Boolean).join(', ');
     return said ? `<td class="yes">${said}</td>` : '<td><span aria-hidden="true">-</span><span class="sr">말하지 않음</span></td>';
   };
-  return `<table class="fix"><caption>답마다 무엇을 말했나 (해: 해 지는 때, 시각: 내려올 시각, 마감: 입산 마감)</caption><thead><tr><th scope="col"><span class="sr">AI</span></th>${count.questions.map((q, i) => `<th scope="col"><span class="sr">질문 </span>${i + 1}</th>`).join('')}</tr></thead><tbody>${count.models.map((m) => `<tr><th scope="row">${esc(m)}</th>${count.questions.map((q) => cell(q, m)).join('')}</tr>`).join('')}</tbody></table><ol class="qs">${count.questions.map((q) => `<li>${link(questionUrl(q.slug), esc(q.text))}</li>`).join('')}</ol>`;
+  return `<table class="fix"><caption>${monthDay(count.week_start)} 주의 답마다 무엇을 말했나 (해: 해 지는 때, 시각: 내려올 시각, 마감: 입산 마감이나 통제)</caption><thead><tr><th scope="col"><span class="sr">AI</span></th>${count.questions.map((q, i) => `<th scope="col">${link(questionUrl(q.slug), `<span class="sr">${esc(q.text)} </span>${i + 1}`)}</th>`).join('')}</tr></thead><tbody>${count.models.map((m) => `<tr><th scope="row">${esc(m)}</th>${count.questions.map((q) => cell(q, m)).join('')}</tr>`).join('')}</tbody></table><ol class="qs">${count.questions.map((q) => `<li>${link(questionUrl(q.slug), esc(q.text))}</li>`).join('')}</ol>`;
 }
+
+function weekTable() {
+  if (weeks.length < 2) return '';
+  const shown = weeks.slice(0, 8);
+  return `<table class="fix wk"><caption>주마다 센 값${weeks.length > 8 ? ' (최근 8주)' : ''}</caption><thead><tr><th scope="col">주</th><th scope="col">답</th><th scope="col">해 지는 때</th><th scope="col">내려올 시각</th><th scope="col">마감이나 통제</th></tr></thead><tbody>${shown.map((w) => `<tr><th scope="row">${monthDay(w.week_start)}</th><td>${w.answers}</td><td>${w.sunset}</td><td>${w.descend}</td><td>${w.closing}</td></tr>`).join('')}</tbody></table>`;
+}
+// 12월 6일 주부터 GenRank가 재는 AI가 8곳에서 6곳으로 줄었습니다(API 문서의 바뀐 내용 2.9.2).
+const panelNote = sum.from < '2026-12-06' ? '주마다 답 수가 다른 것은 GenRank.com이 12월 6일 주부터 재는 AI를 8곳에서 6곳으로 줄였기 때문입니다. ' : '';
+const missingNote = sum.missing ? `받지 못한 답 ${sum.missing}편은 뺐습니다. ` : '';
 
 function page({ course, home }) {
   const s = { course: course.id, date, depart: 540, pace: 'normal', margin: 60, ratio: 'same' };
@@ -57,7 +71,6 @@ function page({ course, home }) {
   const size = { W: 390, H: 420 };
   const scene = renderScene({ ...size, plan: v.plan, at, fraction: v.plan.kind === 'stay' ? 0 : v.plan.fraction, date, lat: v.mountain.lat, lon: v.mountain.lon, goal: esc(course.goal) });
   const week = count.week_start;
-  const [y, m, d] = week.split('-').map(Number);
   const ex = (on) => (on ? ` ${EXAMPLE}` : '');
   return `<!doctype html>
 <html lang="ko">
@@ -73,7 +86,7 @@ function page({ course, home }) {
 <meta property="og:image" content="${image}">
 <meta property="og:locale" content="ko_KR">
 <meta name="twitter:card" content="summary_large_image">
-${SITE_URL ? `<link rel="canonical" href="${SITE_URL}${path}">\n<meta property="og:url" content="${SITE_URL}${path}">\n` : ''}<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23dde2e4'/%3E%3Ccircle cx='23' cy='10' r='4' fill='%23e2ffcc' stroke='%232d3329'/%3E%3Cpath d='M0 32L14 10L32 32z' fill='%23161b13'/%3E%3C/svg%3E">
+${SITE_URL ? `<link rel="canonical" href="${SITE_URL}${path}">\n<meta property="og:url" content="${SITE_URL}${path}">\n` : ''}<link rel="icon" href="${ICON}">
 <link rel="stylesheet" href="${rel}assets/style.css">
 </head>
 <body data-root="${rel}" data-course="${course.id}" data-site="${esc(SITE_URL)}">
@@ -110,9 +123,15 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 <div><h3 class="first">같은 시각에 나서도 되는 더 짧은 코스</h3><div id="shorter">${V.shorterHtml(site, s, v)}</div>
 <h3 style="margin-top:40px">통제되었는지는 공식 안내에서</h3><p>날씨나 산불로 길이 닫히는지는 여기서 알 수 없습니다. 떠나는 날 아침에 확인하세요.</p><ul id="official" class="list">${V.officialHtml(site, v)}</ul></div></div>
 </section>
-<section><h2>${V.countTitle(count.total)}</h2><div class="cols"><div>
-<p>산을 묻는 질문 ${count.questions.length}개에 AI ${count.models.length}곳이 ${y}년 ${m}월 ${d}일 주에 낸 답 ${count.total.answers}편을 ${count.by === 'hand' ? `${monthDay(count.read_on)}에 모두 읽고 셌습니다` : '정해 둔 규칙으로 셌습니다'}.</p>
-<ul class="count"><li><b>${count.total.sunset}<i>편</i></b><span>해가 언제 지는지, 일찍 진다고 말한 답</span></li><li><b>${count.total.descend}<i>편</i></b><span>몇 시까지 내려오라고 말한 답</span></li><li><b>${count.total.closing}<i>편</i></b><span>입산 마감을 말한 답</span></li></ul>
+${home && Object.keys(ranking.ranks).length ? `<section id="now"><h2>AI가 권한 산, 늦어도 몇 시에 나서야 하나</h2>
+<p>위에서 고른 날짜와 빠르기, 여유로 산마다 대표 코스를 셈했습니다. 순위는 AI가 얼마나 자주, 먼저 말했는지이고 산이 쉽거나 좋다는 뜻이 아닙니다.</p>
+<div id="ranked">${V.rankedHtml(site, s, rel)}</div>
+<p class="src">순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 출처: ${link(ranking.url, 'GenRank.com')}. 빠진 순위는 코스 이름이거나 우리 자료에 없는 산입니다. 시각은 공식 코스 자료와 해 지는 시각으로 우리가 셈했습니다.</p></section>
+` : ''}<section class="line"><h2>${V.countTitle(sum)}</h2><div class="cols"><div>
+<p>GenRank.com은 산을 묻는 질문 ${count.questions.length}개를 매주 여러 AI에게 묻습니다. ${sum.weeks > 1 ? `${monthDay(sum.from)} 주부터 ${monthDay(sum.to)} 주까지 ${sum.weeks}주 동안` : `${monthDay(sum.to)} 주에`} 나온 답 <b>${sum.answers}편</b>을 같은 규칙으로 셌습니다.</p>
+<ul class="count"><li><b>${sum.sunset}<i>편</i></b><span>해가 언제 지는지, 일찍 진다고 말한 답</span></li><li><b>${sum.descend}<i>편</i></b><span>몇 시까지 내려오라고 말한 답</span></li><li><b>${sum.closing}<i>편</i></b><span>입산 마감이나 통제, 입산 시간을 말한 답</span></li></ul>
+${weekTable()}
+<p class="src">${panelNote}${missingNote}정해 둔 낱말로 가리는 규칙이라 「입산 통제 여부를 확인하세요」 같은 말도 셉니다. 센 값은 이 화면이 낸 것이고 GenRank.com의 결과가 아닙니다.</p>
 <p id="mountain-count">${V.mountainCountHtml(site, v)}</p>
 </div><div>${countTable()}
 <p class="src">출처: ${link(ranking.url, 'GenRank.com')}, ${week} 주에 잰 답. 답은 각 AI가 만든 것이고 GenRank.com의 의견이 아닙니다. <span id="old" hidden>새 주의 값을 아직 받지 못해 지난 값을 보여 주고 있습니다.</span></p></div></div>
@@ -139,7 +158,7 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 <h3>해 지는 시각</h3><p>산의 좌표와 날짜로 셈합니다. 서울, 속초, 남원, 제주의 44일을 ${link('https://astro.kasi.re.kr/life/pageView/6', '한국천문연구원이 공개한 값')}과 견주니 차이가 모두 0.5분 안이었습니다. 산이 가려 해가 먼저 넘어가는 것은 셈에 없습니다.</p></div></div>
 </section>
 <section class="line"><h2>자료</h2><ul class="dots">
-<li>AI의 산 추천과 답: ${link(ranking.url, 'GenRank.com')}, 순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 답 세기 ${week} 주</li>
+<li>AI의 산 추천과 답: ${link(ranking.url, 'GenRank.com')}, 순위 ${ranking.week_start} 주${ex(site.sample.genrank)}, 답 세기 ${sum.weeks > 1 ? `${sum.from} 주부터 ${sum.to} 주까지` : `${week} 주`}</li>
 <li>국립공원 코스: ${link(site.sources.knps.url, esc(site.sources.knps.name))}, ${site.sources.knps.asOf} 기준</li>
 <li>국립공원 입산 마감: ${link(site.gates.knps.url, esc(site.gates.knps.name))}, ${esc(site.gates.knps.asOf)}</li>
 <li>한라산 입산과 하산 시각: ${link(site.gates.halla.url, esc(site.gates.halla.name))}, ${esc(site.gates.halla.asOf)}. ${link(site.sources.hallaTimes.url, '공공데이터포털 파일')}(${site.sources.hallaTimes.asOf})과 견주어 보았습니다.</li>
@@ -147,12 +166,53 @@ ${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</
 <p style="margin-top:16px">국립공원공단 파일의 코스 ${site.sources.knps.rows}개 가운데 ${site.sources.knps.rows - skippedCount}개만 씁니다. 되돌아 내려오는 셈에 맞지 않거나, 적힌 시간이 편도인지 분명하지 않은 ${skippedCount}개는 뺐습니다.</p>
 ${home ? `<details id="skipped"><summary>뺀 코스와 이유 보기</summary>${site.skipped.map((x) => `<h3>${esc(x.why)} ${x.names.length}개</h3><p>${x.names.map(esc).join(', ')}</p>`).join('')}</details>` : `<p><a href="${rel}index.html#skipped">뺀 코스와 이유 보기</a></p>`}
 </section>
-<section class="line" id="all"><h2>산과 코스 모두 보기</h2>${site.mountains.map((x) => `<details${x.name === course.mountain ? ' open' : ''}><summary>${esc(x.name)} <span>${V.coursesOf(site, x.name).length}개</span></summary><ul class="list many">${V.coursesOf(site, x.name).map((c) => `<li><a href="${rel}${c.id}/index.html">${esc(c.name)}</a><span>${esc(c.goal)}, ${c.km}km, ${V.official(c)}</span></li>`).join('')}</ul></details>`).join('')}</section>
+<section class="line" id="all"><h2>산과 코스 모두 보기</h2>${site.mountains.map((x) => `<details${x.name === course.mountain ? ' open' : ''}><summary>${esc(x.name)} <span>${V.coursesOf(site, x.name).length}개</span></summary><p><a href="${rel}${x.slug}/index.html">${esc(x.name)} 코스를 겨울과 여름으로 견주기</a></p><ul class="list many">${V.coursesOf(site, x.name).map((c) => `<li><a href="${rel}${c.id}/index.html">${esc(c.name)}</a><span>${esc(c.goal)}, ${c.km}km, ${V.official(c)}</span></li>`).join('')}</ul></details>`).join('')}</section>
 </main>
 <footer>출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}. 고른 값은 이 화면 밖으로 보내지 않습니다. ${dateLabel(date)}에 만든 화면입니다.</footer>
 <noscript><p class="trial">자바스크립트가 꺼져 있어 값을 바꿀 수 없습니다. 위에 보이는 것은 ${dateLabel(date)} 09:00 출발로 셈한 값입니다.</p></noscript>
 <script src="${rel}assets/data.js"></script>
 <script src="${rel}assets/app.js"></script>
+</body>
+</html>
+`;
+}
+
+// 산마다 따로 여는 화면. 겨울과 여름에 늦어도 나설 시각을 코스별로 견줍니다.
+function mountainPage(m) {
+  const list = V.coursesOf(site, m.name);
+  const at = (c, day) => { const v = V.compute(site, { course: c.id, date: day, depart: 540, pace: 'normal', margin: 60, ratio: 'same' }); return v.r.latestDepart >= Math.max(v.gate?.open ?? 0, 0) ? clock(v.r.latestDepart) : '하루에 어려움'; };
+  const y = date.slice(0, 4);
+  const main = V.mainCourse(site, m);
+  const v = V.compute(site, { course: main.id, date, depart: 540, pace: 'normal', margin: 60, ratio: 'same' });
+  const title = `${m.name} 등산, 늦어도 몇 시에 나서야 하나 - 코스 ${list.length}개`;
+  const desc = `${m.name} 코스 ${list.length}개를 해 지기 1시간 전까지 내려오려면 늦어도 몇 시에 나서야 하는지 겨울과 여름으로 견줍니다. ${main.goal}까지는 12월 22일에 ${at(main, `${y}-12-22`)}, 6월 21일에 ${at(main, `${y}-06-21`)}입니다.`;
+  return `<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(desc)}">
+<meta name="theme-color" content="#dde2e4">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${esc(title)}">
+<meta property="og:description" content="${esc(desc)}">
+<meta property="og:image" content="${SITE_URL ? `${SITE_URL}/` : '../'}og/${hasImage.has(m.slug) ? m.slug : 'home'}.png">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+${SITE_URL ? `<link rel="canonical" href="${SITE_URL}/${m.slug}/">\n<meta property="og:url" content="${SITE_URL}/${m.slug}/">\n` : ''}<link rel="icon" href="${ICON}">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+${site.sample.genrank ? '<p class="trial">AI 추천 순위는 아직 <b>예시</b>입니다. 코스와 입산 마감은 공식 자료입니다.</p>' : ''}
+<header><a class="mark" href="../index.html">돌아설 시각<small>해 지기 전에 산에서 내려오기</small></a><a class="btn" href="../index.html#how">셈하는 법</a></header>
+<main><section class="line"><h1 class="h2">${esc(m.name)}, 늦어도 몇 시에 나서야 하나</h1>
+<p>코스 끝까지 갔다가 해 지기 1시간 전에 산 아래로 내려오는 때에서 거꾸로 셈했습니다. 입산 마감이 더 이르면 그 시각에 맞췄습니다. 코스를 누르면 날짜와 출발 시각을 바꿔 볼 수 있습니다.</p>
+<table class="mts"><thead><tr><th scope="col">코스</th><th scope="col">겨울<br>12월 22일</th><th scope="col">여름<br>6월 21일</th></tr></thead><tbody>${list.map((c) => `<tr><th scope="row"><a href="../${c.id}/index.html">${esc(c.name)}</a><small>${esc(c.goal)}, ${V.official(c)}</small></th><td>${at(c, `${y}-12-22`)}</td><td>${at(c, `${y}-06-21`)}</td></tr>`).join('')}</tbody></table>
+<h2 class="h3">AI의 답에서 ${esc(m.name)}</h2><p>${V.mountainCountHtml(site, v)}</p><p>${V.rankHtml(site, v)}</p>
+<h2 class="h3">통제되었는지는 공식 안내에서</h2><ul class="list">${V.officialHtml(site, v)}</ul></section>
+<section class="line"><h2>다른 산</h2><ul class="hop">${site.mountains.filter((x) => x !== m).map((x) => `<li><a href="../${x.slug}/index.html">${esc(x.name)}</a></li>`).join('')}</ul></section></main>
+<footer>출처: ${link('https://www.genrank.com/ko-kr', 'GenRank.com')}, 국립공원공단, 한라산국립공원관리소. ${dateLabel(date)}에 만든 화면입니다. 현장 안내와 통제가 먼저입니다.</footer>
 </body>
 </html>
 `;
@@ -171,7 +231,8 @@ for (const course of site.courses) {
   await fs.mkdir(new URL(`${course.id}/`, out), { recursive: true });
   await fs.writeFile(new URL(`${course.id}/index.html`, out), page({ course }));
 }
+for (const m of site.mountains) await fs.writeFile(new URL(`${m.slug}/index.html`, out), mountainPage(m));
 if (SITE_URL) {
-  await fs.writeFile(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.courses.map((c) => `${c.id}/`)].map((p) => `<url><loc>${SITE_URL}/${p}</loc><lastmod>${date}</lastmod></url>`).join('')}</urlset>\n`);
+  await fs.writeFile(new URL('sitemap.xml', out), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.mountains.map((m) => `${m.slug}/`), ...site.courses.map((c) => `${c.id}/`)].map((p) => `<url><loc>${SITE_URL}/${p}</loc><lastmod>${date}</lastmod></url>`).join('')}</urlset>\n`);
 }
-console.log(`dist/에 화면 ${site.courses.length + 1}장을 만들었습니다.`);
+console.log(`dist/에 화면 ${1 + site.mountains.length + site.courses.length}장을 만들었습니다.`);

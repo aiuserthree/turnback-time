@@ -49,6 +49,26 @@ for (const w of widths) for (const p of pages) jobs.push(Object.assign(async () 
   }
   ok(!errors.length, `${p} ${w} 오류 ${errors}`); await ctx.close();
 }, { what: `${p} ${w}` }));
+for (const w of widths) for (const m of site.mountains.filter((_, i) => i % parts === part - 1)) jobs.push(Object.assign(async () => { // 산 화면
+  const { ctx, page, errors } = await open(chrome, { viewport: { width: w, height: 800 } }, `${m.slug}/index.html`, '');
+  const r = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth - innerWidth, h1: document.querySelectorAll('h1').length, rows: document.querySelectorAll('.mts tbody tr').length,
+    small: [...document.querySelectorAll('body *')].filter((e) => !e.closest('.sr') && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 13).length,
+    out: [...document.querySelectorAll('main *')].filter((e) => e.getBoundingClientRect().right > innerWidth + 1).length,
+    dead: [...document.querySelectorAll('a')].filter((a) => !a.getAttribute('href')).length, bad: /NaN|undefined|null/.test(document.body.innerText), source: document.body.innerText.includes('출처: GenRank.com'),
+  }));
+  const at = `${m.slug} ${w}`; ok(r.scroll <= 0 && !r.out, `${at} 넘침`); ok(!r.small, `${at} 작은 글`); ok(r.h1 === 1 && r.rows === site.courses.filter((c) => c.mountain === m.name).length, `${at} 줄 수`); ok(!r.dead && !r.bad && r.source, `${at} 글`); ok(!errors.length, `${at} 오류 ${errors}`);
+  await ctx.close();
+}, { what: `${m.slug} ${w}` }));
+once(async () => { // 화면 안 링크가 모두 실제 파일로 감
+  const seen = new Set(); const { ctx, page } = await open(chrome, {}, 'index.html', '');
+  for (const p of ['index.html', 'seorak/index.html', 'seorak/osaek/index.html']) { await page.goto(url(p)); for (const h of await page.$$eval('a[href]', (l) => l.map((a) => a.href))) if (h.startsWith('file:')) seen.add(h.split('#')[0]); }
+  for (const h of seen) ok(fs.existsSync(new URL(h)), `없는 화면 ${h.split('/dist/')[1]}`); ok(seen.size > 119, `링크 ${seen.size}개`); await ctx.close();
+});
+once(async () => { // AI가 권한 산 표가 날짜를 따라감
+  const { ctx, page } = await open(chrome, { viewport: { width: 375, height: 740 } }, 'index.html', '?d=2026-12-24'); const now = () => page.textContent('#ranked');
+  const winter = await now(); await page.fill('#date', '2027-06-21'); ok(winter.includes('12월 24일') && (await now()).includes('6월 21일') && winter !== await now(), '권한 산 표'); await ctx.close();
+});
 once(async () => { // 바꾸면 따라 바뀌는가
   const { ctx, page, errors, big } = await open(chrome, { viewport: { width: 375, height: 740 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'] }, 'index.html', '?c=seorak/osaek&d=2026-12-24&t=09:00');
   ok(await big() === '12:35', `기본 답 ${await big()}`);
@@ -96,7 +116,7 @@ once(async () => { // 이름표, 대비, 자판 순서, 그림 움직임
   const seen = []; for (let i = 0; i < 12; i += 1) { await page.keyboard.press('Tab'); seen.push(await page.evaluate(() => document.activeElement.id || document.activeElement.className || document.activeElement.name)); }
   ok(seen[0] === 'skip' && seen.includes('play') && seen.includes('time') && seen.includes('slide') && seen.includes('mountain'), `자판 순서 ${seen}`);
   await page.click('#play'); await page.waitForTimeout(700); const m1 = await page.textContent('#moment'); await page.waitForTimeout(700); const m2 = await page.textContent('#moment'); ok(m1 && m1 !== m2, '미리 보기가 움직임');
-  await page.click('#play'); ok(await page.textContent('#big') === '12:35', '멈추면 답으로'); await ctx.close();
+  await page.click('#play'); ok(await page.textContent('#big') === '12:35', '멈추면 답으로'); ok(await page.textContent('#moment') === '', '멈추면 지나가던 시각도 지움'); await ctx.close();
 });
 once(async () => { // 자바스크립트 끔, 움직임 줄이기
   const a = await open(chrome, { javaScriptEnabled: false, viewport: { width: 375, height: 740 } }, 'seorak/osaek/index.html', ''); ok(/\d\d:\d\d|오르지/.test(await a.big()), '자바스크립트 없이 답이 보임'); await a.ctx.close();

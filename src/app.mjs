@@ -1,7 +1,7 @@
 import { PACES, MARGINS, DOWN_RATIOS, clock, parseClock, validDate, dateLabel } from '../lib/plan.mjs';
 import { sunAltitude } from '../lib/sun.mjs';
 import { renderScene, sceneTone } from './scene.mjs';
-import { esc, compute, answerText, gateLine, facts, courseOptions, stepsHtml, notesHtml, sumHtml, shorterHtml, monthsHtml, officialHtml, rankHtml, mountainCountHtml, shareText, icsText } from './view.mjs';
+import { esc, compute, answerText, gateLine, facts, courseOptions, stepsHtml, notesHtml, sumHtml, shorterHtml, monthsHtml, officialHtml, rankHtml, rankedHtml, mainCourse, mountainCountHtml, shareText, icsText } from './view.mjs';
 
 const site = window.TURNBACK;
 const $ = (id) => document.getElementById(id);
@@ -64,7 +64,7 @@ function showGate(g) {
 }
 
 function update({ quiet = false } = {}) {
-  cancelAnimationFrame(playing); playing = 0; $('play').textContent = '하루 미리 보기';
+  cancelAnimationFrame(playing); playing = 0; $('play').textContent = '하루 미리 보기'; $('moment').textContent = '';
   view = compute(site, state);
   const a = answerText(view);
   $('where').textContent = `${view.mountain.name} ${view.course.name}`;
@@ -81,6 +81,7 @@ function update({ quiet = false } = {}) {
   $('months').innerHTML = monthsHtml(site, state);
   $('official').innerHTML = officialHtml(site, view);
   $('rank').innerHTML = rankHtml(site, view);
+  if ($('ranked')) $('ranked').innerHTML = rankedHtml(site, state, root);
   $('mountain-count').innerHTML = mountainCountHtml(site, view);
   $('message').value = shareText(view, state, shareUrl());
   fit();
@@ -128,13 +129,9 @@ function play() {
 }
 
 // 산을 바꾸면 그 산의 대표 코스부터 보여 줍니다.
-const mainCourse = (name) => {
-  const m = site.mountains.find((x) => x.name === name);
-  return (site.courses.find((c) => c.id === `${m.slug}/${m.main}`) ?? site.courses.find((c) => c.mountain === name)).id;
-};
 const tell = (text) => { $('done').textContent = text; };
 
-$('mountain').addEventListener('change', (e) => { state.course = mainCourse(e.target.value); fillCourses(); update(); });
+$('mountain').addEventListener('change', (e) => { state.course = mainCourse(site, site.mountains.find((m) => m.name === e.target.value)).id; fillCourses(); update(); });
 $('course').addEventListener('change', (e) => { state.course = e.target.value; update(); });
 $('date').addEventListener('change', (e) => {
   if (validDate(e.target.value)) { state.date = e.target.value; tell(''); update(); } else { e.target.value = state.date; tell('날짜를 읽지 못해 앞서 고른 날짜로 두었습니다.'); }
