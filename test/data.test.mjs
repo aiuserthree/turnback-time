@@ -12,6 +12,8 @@ test('답 가리기', () => {
   assert.equal(say('해가 일찍 지니 오후 3시에는 하산하세요.'), '110');
   assert.equal(say('해 지기 전에 하산하세요.'), '100');
   assert.equal(say('왕복 3시간이면 하산합니다.'), '000');
+  assert.equal(say('원점 회귀 기록은 27:20입니다.'), '000');
+  assert.equal(say('16:30까지 내려오세요.'), '010');
   assert.equal(say('이곳은 일몰 명소입니다.'), '000');
   assert.equal(say('탐방로 통제 여부를 확인하세요.'), '000');
   assert.equal(say('동절기 입산 마감은 12시입니다.'), '001');

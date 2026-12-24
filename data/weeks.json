@@ -193,7 +193,7 @@
    "week_start": "2026-11-15",
    "answers": 40,
    "sunset": 6,
-   "descend": 1,
+   "descend": 0,
    "closing": 1,
    "missing": 0,
    "hits": [
@@ -227,11 +227,6 @@
      "model": "Naver AI Tab",
      "sunset": "해 지기",
      "closing": "입산시간"
-    },
-    {
-     "question": "hiking-destinations-breathtaking-ko",
-     "model": "Google AI Mode",
-     "descend": "회귀, 27:20"
     }
    ]
   },
