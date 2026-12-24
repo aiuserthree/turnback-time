@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { sunTimes, sunAltitude } from '../lib/sun.mjs';
+import { compute } from '../src/trip.mjs';
 import { makePlan, rounded, clock, span, legs, gateFor, parseClock, validDate, floor5 } from '../lib/plan.mjs';
 
 // 한국천문연구원 「월별 해/달 출몰시각」에 공개된 값. 2026-12-24에 봄. 날짜, 해 뜸, 해 짐.
@@ -82,7 +83,8 @@ test('전체 시간만 적힌 코스는 절반씩, 0.8배를 골라도 공식 �
   assert.equal(legs({ minutes: 480, loop: true }, 'normal', 'faster').down, 240);
   assert.equal(legs({ minutes: 240, loop: false }, 'normal', 'faster').down, 192);
 });
-const site = JSON.parse(fs.readFileSync(new URL('../data/site.json', import.meta.url)));
+const json = (p) => JSON.parse(fs.readFileSync(new URL(`../data/${p}`, import.meta.url)));
+const site = { ...json('courses.json'), mountains: json('hand/mountains.json').mountains };
 const course = (id) => site.courses.find((c) => c.id === id);
 test('달 구분: 표마다 다른 동절기', () => {
   const close = (id, date) => gateFor(course(id), date).close;
@@ -104,8 +106,7 @@ test('길 중간 통제지점: 마감과 같은 시각에 닿으면 못 지나�
   // 들머리 마감이 없어도 중간 마감이 지난 뒤 나서면 늦음
   assert.equal(makePlan({ ...far, gate: { open: null, close: null, leaveBy: null, check: gate.check }, depart: 690 }).gateClosed, true);
 });
-test('늦어도 나설 시각에 나서면 정말 다녀올 수 있고, 10분 늦으면 못 감 (모든 코스, 모든 달)', async () => {
-  const { compute } = await import('../src/view.mjs');
+test('늦어도 나설 시각에 나서면 정말 다녀올 수 있고, 10분 늦으면 못 감 (모든 코스, 모든 달)', () => {
   for (const c of site.courses) for (let m = 1; m <= 12; m += 1) for (const pace of ['slow', 'normal', 'fast']) {
     const s = { course: c.id, date: `2027-${String(m).padStart(2, '0')}-15`, depart: 540, pace, margin: 60, ratio: 'same' };
     const { r, gate } = compute(site, s);
