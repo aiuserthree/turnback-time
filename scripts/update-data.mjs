@@ -2,8 +2,9 @@
 //   data/courses.json    공식 코스 자료. 파일이 새로 나오면 scripts/import-courses.mjs로 다시 만듦
 //   GENRANK_API_KEY      있으면 GenRank의 최신 주를 받음. 없으면 앞서 받은 값이나 예시를 씀
 import fs from 'node:fs/promises';
-import { createClient, createSampleClient } from '../lib/genrank.mjs';
+import { completedWeeks, createClient, createSampleClient, remember } from '../lib/genrank.mjs';
 import { refresh, rankingOf } from '../lib/refresh.mjs';
+import { addWeeks, readEcho, saveEcho } from '../lib/echo.mjs';
 import { tally } from '../lib/count.mjs';
 import { fillUpdated, readWeeks, saveWeeks, weekRow } from '../lib/weeks.mjs';
 
@@ -12,7 +13,8 @@ const json = async (path) => JSON.parse(await fs.readFile(new URL(path, root), '
 const exists = (path) => fs.access(new URL(path, root)).then(() => true, () => false);
 
 const { mountains, officialKnps } = await json('data/hand/mountains.json');
-const { courses, sources, gates, skipped } = await json('data/courses.json');
+const official = await json('data/courses.json');
+const { courses, sources, gates, skipped } = official;
 const names = mountains.map((m) => m.name);
 
 const handCount = async () => {
@@ -23,7 +25,7 @@ const handCount = async () => {
 const before = (await exists('data/site.json')) ? (await json('data/site.json')).genrank : null;
 let genrank;
 if (process.env.GENRANK_API_KEY) {
-  const client = createClient({ key: process.env.GENRANK_API_KEY, perMinute: Number(process.env.GENRANK_RPM) || 10, log: console.log });
+  const client = remember(createClient({ key: process.env.GENRANK_API_KEY, perMinute: Number(process.env.GENRANK_RPM) || 10, log: console.log }));
   genrank = await refresh(client, before?.sample ? null : before, names);
   if (!genrank || genrank.problem) {
     // 받지 못해도 앞서 받은 값으로 화면은 그대로 나오고, 까닭은 화면 맨 위에 적힙니다.
@@ -33,6 +35,10 @@ if (process.env.GENRANK_API_KEY) {
     const { week_start: week, total } = genrank.count;
     const weeks = await readWeeks(root);
     if (!weeks.some((w) => w.week_start === week)) await saveWeeks(root, [...weeks, weekRow(week, genrank.count)]);
+    // 산마다 나온 횟수(data/echo.json). 앞에서 받은 답을 그대로 쓰므로 새로 부르는 것은 참고 질문뿐입니다.
+    const echo = await addWeeks(client, await readEcho(root), completedWeeks(await client.runs()).slice(0, 4));
+    await saveEcho(root, echo.echo, official);
+    if (echo.stopped) console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : ''}산마다 세기가 도중에 멈췄습니다: ${echo.stopped}. 빠진 주는 다음 갱신 때 다시 받습니다.`);
     console.log(`${week} 주 답 ${total.answers}편이 있습니다. 부른 횟수 ${client.calls()}번.`);
   }
 }

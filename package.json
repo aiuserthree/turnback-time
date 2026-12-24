@@ -8,6 +8,7 @@
   "scripts": {
     "data": "node scripts/update-data.mjs",
     "count": "node scripts/count-weeks.mjs",
+    "echo": "node scripts/count-echo.mjs",
     "build": "node scripts/build.mjs",
     "phone": "node scripts/phone.mjs",
     "test": "node --test test/*.test.mjs"

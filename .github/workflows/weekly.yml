@@ -10,6 +10,9 @@ on:
       count_weeks:
         description: '답 세기를 할 주 수 (0이면 건너뜀)'
         default: '0'
+      echo_weeks:
+        description: '산마다 나온 횟수를 셀 주 수 (0이면 건너뜀. 적으면 이번 주 자료는 받지 않고 횟수만 셈)'
+        default: '0'
 
 permissions:
   contents: write
@@ -17,16 +20,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   update:
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -34,7 +34,7 @@ jobs:
           node-version: 24
 
       - name: 자료 받기
-        if: github.event_name != 'push'
+        if: github.event_name != 'push' && (inputs.echo_weeks || '0') == '0'
         env:
           GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
         run: node scripts/update-data.mjs
@@ -47,6 +47,21 @@ jobs:
         shell: bash # 이렇게 적어야 앞 명령이 실패했을 때 멈춥니다.
         run: node scripts/count-weeks.mjs "$WEEKS" | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: 산마다 나온 횟수 세기
+        if: github.event_name == 'workflow_dispatch' && inputs.echo_weeks != '0'
+        env:
+          GENRANK_API_KEY: ${{ secrets.GENRANK_API_KEY }}
+          GENRANK_RPM: '20' # 한도는 1분 30건
+          WEEKS: ${{ inputs.echo_weeks }}
+        shell: bash
+        run: node scripts/count-echo.mjs "$WEEKS" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4 # 아래 시험이 떨어져도 센 값을 잃고 다시 부르지 않게 둡니다. 횟수만 있습니다.
+        if: github.event_name == 'workflow_dispatch' && inputs.echo_weeks != '0'
+        with:
+          name: echo
+          path: data/echo.json
+          retention-days: 7
+
       - name: 시험
         run: node --test test/*.test.mjs
 
@@ -58,14 +73,27 @@ jobs:
           git add data README.md
           git diff --cached --quiet || (git commit -m '이번 주 자료' && git push)
 
+      # 화면은 main에서만 올립니다. 다른 가지에서 돌리면 자료만 그 가지에 남습니다.
       - uses: actions/configure-pages@v5
+        if: github.ref == 'refs/heads/main'
         id: pages
       - name: 화면 만들기
         env:
           SITE_URL: ${{ steps.pages.outputs.base_url }}
         run: node scripts/build.mjs
       - uses: actions/upload-pages-artifact@v3
+        if: github.ref == 'refs/heads/main'
         with:
           path: dist
+
+  deploy:
+    needs: update
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - uses: actions/deploy-pages@v4
         id: deploy
