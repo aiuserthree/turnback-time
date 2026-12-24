@@ -7,7 +7,8 @@ import { categoryUrl, mountainUrl } from '../lib/links.mjs';
 import { fillReadme } from '../lib/readme.mjs';
 import { gwa, iga, period } from '../lib/words.mjs';
 import { homePage, mountainPage } from '../src/pages.mjs';
-import { answerHtml, countHtml } from '../src/parts.mjs';
+import { sinceCalled } from '../src/keep.mjs';
+import { answerHtml, countHtml, mineHtml, newsOf, routeHtml, sinceText } from '../src/parts.mjs';
 import { countEcho, echoTimes } from '../src/timing.mjs';
 
 const json = (p) => JSON.parse(fs.readFileSync(new URL(`../data/${p}`, import.meta.url)));
@@ -30,6 +31,7 @@ function render(data) {
   const home = homePage(ctx(data));
   const pages = data.mountains.map((m) => mountainPage(ctx(data), m));
   for (const html of [home, ...pages]) assert.doesNotMatch(plain(html), /NaN|undefined|null|Infinity|한 번도|모르는 산|한적한 산|사람 없는/);
+  assert.ok(plain(home).includes(newsOf(data).text), '첫 화면의 소식');
   data.mountains.forEach((m, i) => {
     assert.ok(plain(home).includes(`${m.name} ${m.file ? `공단 코스 ${m.file}개` : '공단 파일에 없음'} ${m.total} 편`), `${m.name} 첫 화면의 편수`);
     if (!m.total) assert.match(plain(pages[i]), new RegExp(`${iga(m.name)} 나온 답은 없었습니다`));
@@ -129,4 +131,58 @@ test('GenRank 산 화면은 최근 이름 목록에 있거나 열어서 확인�
 test('기간과 조사', () => {
   assert.equal(period(['2026-11-01', '2026-11-08']), '11월 1일 주부터 2주'); assert.equal(period(['2026-11-01', '2026-11-15']), '11월 1일 주와 11월 15일 주 사이의 2주'); assert.equal(period(['2026-11-01']), '11월 1일 주');
   assert.equal(gwa(['팔공산', '변산반도', '가야산']), '팔공산과 변산반도와 가야산'); assert.equal(iga('변산반도'), '변산반도가');
+});
+
+// 맞바꾸기: 두 산의 편수와 메아리의 크기가 자료와 같고, 같을 때만 같다고 말함
+const echoSum = (html) => [...html.matchAll(/class="e[^"]*" font-size="([\d.]+)"/g)].map((x) => Number(x[1]));
+function swap(data, usual, quiet) {
+  const r = routeHtml(data, { usual, quiet, date: '2026-12-26' });
+  const [old, now] = [data.mountains.find((m) => m.name === r.usual.mountain), r.v.mountain];
+  const [a, b] = [r.usual, r.v.course];
+  for (const [html, m] of [[r.was, old], [r.is, now]]) {
+    assert.ok(plain(html).includes(`${m.total} 편 ${iga(m.name)} 나온 AI 답`));
+    assert.equal(echoSum(html).length, Math.ceil(m.total / 10), `${m.name} 이름의 수`);
+    if (m.total >= 10) assert.equal(Math.max(...echoSum(html)), 40, '두 쪽의 자가 같음');
+  }
+  const same = a.loop === b.loop && a.km === b.km && a.minutes === b.minutes;
+  const text = plain(`${r.hinge} ${r.found} ${r.message}`);
+  if (same) assert.match(text, /거리도 걷는 시간도 똑같습니다.*똑같이.*거리도 걷는 시간도 똑같이/);
+  if (/똑같/.test(text)) { const k = (c) => (a.loop === b.loop || c.loop ? 1 : 2); assert.ok(Math.abs(a.km * k(a) - b.km * k(b)) < 0.05 && a.minutes * k(a) === b.minutes * k(b), `${a.id} ${b.id} 같지 않은데 같다고 함`); }
+  if (a.level && b.level && a.level !== b.level) for (const part of [r.hinge, r.found]) assert.ok(part.includes(`「${a.level}」과 「${b.level}」으로 다릅니다`), '다른 난이도');
+  assert.ok(r.message.includes(`${old.name} ${old.total}편, ${now.name} ${now.total}편`)); assert.doesNotMatch(text, /NaN|undefined|null/);
+  return same;
+}
+test('맞바꾸기: 늘 가던 길 모두와 덜 불린 산 네 곳의 짝마다 문장이 사실과 같음', () => {
+  for (const data of [live, facts(wipe('월악산'))]) {
+    let same = 0; let all = 0;
+    for (const m of data.mountains.filter((x) => !x.quiet)) for (const c of data.courses.filter((x) => x.mountain === m.name)) for (const q of data.mountains.filter((x) => x.quiet)) { same += swap(data, c.id, q.name); all += 1; }
+    assert.ok(all > 200 && same < all, `${same}/${all}`);
+  }
+  assert.ok(swap(facts(), 'bukhan/baegundae', '월악산'));
+});
+test('첫 화면의 소식: 다시 불린 산, 없으면 대답 없는 산, 그것도 없으면 모두 대답함', () => {
+  const back = facts(); assert.match(newsOf(back).text, /^12월 20일 주, 팔공산이 다시 대답했습니다$/); assert.match(newsOf(back).more, /12월 20일 주의 답이 2편/);
+  const quiet = facts((e) => { e.weeks[0].said = structuredClone(e.weeks[1].said); delete e.weeks[0].said['월악산']; }); assert.equal(quiet.week.back.length, 0);
+  assert.match(newsOf(quiet).text, /대답이 없습니다$/); assert.ok(quiet.week.silent.some((x) => x.name === newsOf(quiet).name));
+  const all = facts((e) => { for (const w of e.weeks.slice(0, 2)) for (const m of hand.mountains) w.said[m.name] = { 'Claude Haiku 5.5': [0] }; });
+  assert.deepEqual([newsOf(all).name, newsOf(all).text], ['', '12월 20일 주, 19곳이 모두 대답했습니다']);
+  for (const data of [back, quiet, all]) render(data);
+});
+test('지난번 부른 뒤: 새로 잰 주의 답만 세고, 새 주가 없으면 말하지 않음', () => {
+  const data = facts(); const said = (called) => sinceCalled(data, called);
+  assert.deepEqual(said({}), []); assert.deepEqual(said({ 'no-such': '2026-12-13', worak: '<b>' }), [], '이상한 값은 버림');
+  const [none] = said({ worak: '2026-12-20' }); assert.equal(none.answers, 0); assert.match(plain(mineHtml([none])), /새 답 없음/);
+  const m = data.mountains.find((x) => x.name === '팔공산');
+  const [x] = said({ palgong: '2026-12-13' }); assert.deepEqual([x.answers, x.n, x.whole], [data.weeks.at(-1).answers, m.weekly.at(-1), false]);
+  assert.equal(sinceText(x), '지난번 부른 뒤 새 답 30편 가운데 2편이 팔공산을 불렀습니다');
+  assert.match(sinceText(said({ worak: '2026-12-13' })[0]), /새 답 30편에 월악산이 없었습니다/);
+  const [old] = said({ worak: '2026-01-04' }); assert.ok(old.whole); assert.equal(old.answers, data.answers); assert.match(sinceText(old), /최근 답 289편 가운데 1편/);
+  assert.deepEqual(said({ seorak: '2026-12-13', worak: '2026-12-13' }).map((y) => y.name), ['월악산', '설악산'], '마지막에 부른 산부터');
+});
+test('두 번째부터는 더 짧게, 메아리의 수는 그대로', () => {
+  for (const m of [live.mountains[0], live.mountains.at(-1)]) {
+    const count = countEcho(live.ais, m); const [first, again] = [echoTimes(count), echoTimes(count, true)];
+    assert.ok(again.end < first.end * 0.8, `${m.name} ${first.end} ${again.end}`); assert.equal(first.notes.length, again.notes.length);
+    if (m.hushed && m.total) for (const t of [first, again]) assert.ok(t.notes[0].t > t.windEnd, '바람이 멎은 다음에 대답');
+  }
 });

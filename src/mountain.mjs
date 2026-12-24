@@ -1,7 +1,10 @@
 // 산 화면: 그 산 부르기, 보내기, 다녀온 산 표시
+import { kstDay } from '../lib/words.mjs';
 import { been, toggleBeen } from './keep.mjs';
-import { wireSend } from './send.mjs';
+import { routeHtml } from './parts.mjs';
+import { pageUrl, wireSend } from './send.mjs';
 import { startStage } from './stage.mjs';
+import { USUAL, query, weekend } from './trip.mjs';
 
 export function startMountain(data, here) {
   const { slug } = data.mountains.find((m) => m.name === here);
@@ -14,5 +17,12 @@ export function startMountain(data, here) {
   button.hidden = false;
   button.addEventListener('click', () => mark(toggleBeen(slug)));
   wireSend();
-  startStage(data, { here });
+  const [date] = weekend(kstDay());
+  const { usual } = document.body.dataset;
+  const link = (id) => `${id}/?${query({ ...USUAL, date })}`;
+  startStage(data, {
+    here,
+    heard: (m) => (m.quiet ? { found: routeHtml(data, { usual, quiet: here, date }, (id) => pageUrl(link(id))) } : {}),
+    seeUrl: (route) => `../${link(route.v.course.id).replace('/?', '/index.html?')}`,
+  });
 }

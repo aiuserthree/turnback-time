@@ -36,7 +36,7 @@ test('일정 파일: 줄 길이 75바이트 이하, 시각은 세계 표준시',
 test('보낼 문장에 긴 줄표가 없고 시각이 들어 있음', () => {
   const v = T.compute(site, s);
   const family = T.familyText(v, s, 'https://example.com/'); assert.match(family, /12:35/);
-  const friend = T.friendText(v, site.courses.find((c) => c.id === 'bukhan/baegundae'), s, 'https://example.com/'); assert.match(friend, /북한산 대신 설악산.*입산 마감은 \d\d:\d\d/);
+  const friend = T.friendText(site, { course: v.course, gap: 0 }, site.courses.find((c) => c.id === 'bukhan/baegundae'), v, s, 'https://example.com/'); assert.match(friend, /북한산 백운대코스 대신 설악산.*입산 마감은 \d\d:\d\d/); assert.ok(friend.includes(`AI 답 ${site.answers}편 가운데`) && friend.includes(site.period) && friend.includes('출처: GenRank.com'), '편수에는 기간, 답의 수, 출처');
   for (const t of [family, friend]) assert.doesNotMatch(t, /[\u2013\u2014\u2015]/);
 });
 test('가장 가까운 길: 저 자신이 있으면 저 자신, 난이도가 다르면 다르다고 적음', () => {

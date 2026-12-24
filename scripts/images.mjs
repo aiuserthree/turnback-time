@@ -37,7 +37,7 @@ async function og(m) {
 async function docs() {
   const until = (state) => p.waitForFunction((s) => document.getElementById('stage').dataset.state === s, state);
   const p = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, timezoneId: 'Asia/Seoul' });
-  const shot = (name) => p.screenshot({ path: out(`docs/${name}.png`) });
+  const shot = async (name) => { await p.mouse.move(0, 0); await p.waitForTimeout(200); await p.screenshot({ path: out(`docs/${name}.png`) }); };
   await p.goto(dist('index.html').href);
   await shot('call');
   await p.click('#call');
@@ -46,9 +46,10 @@ async function docs() {
   await shot('echo');
   await p.click('#call');
   await until('quiet');
+  await p.waitForSelector('#stage[data-road]');
   await p.waitForTimeout(1900);
   await shot('quiet');
-  await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('alike').scrollIntoView(); });
+  await p.evaluate(() => { document.documentElement.style.scrollBehavior = 'auto'; document.getElementById('swap').scrollIntoView(); scrollBy(0, -16); });
   await p.waitForTimeout(400);
   await shot('road');
   await p.close();

@@ -32,7 +32,7 @@ const write = async (path, text) => {
 await fs.rm(dist, { recursive: true, force: true });
 await fs.cp(new URL('public/', root), dist, { recursive: true });
 await write('assets/app.js', script);
-await write('assets/data.js', `window.ECHO = ${JSON.stringify({ ...data, skipped: undefined, week: undefined, weeks: undefined })};\n`);
+await write('assets/data.js', `window.ECHO = ${JSON.stringify({ ...data, skipped: undefined })};\n`);
 await write('index.html', homePage(ctx));
 for (const m of data.mountains) await write(`${m.slug}/index.html`, mountainPage(ctx, m));
 for (const c of data.courses) await write(`${c.id}/index.html`, coursePage(ctx, c));

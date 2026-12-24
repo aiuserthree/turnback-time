@@ -19,8 +19,8 @@ button,select,textarea,input{font:inherit;color:inherit;letter-spacing:inherit}
 #stage{--sky:#dde2e4;--on:#161b13;--r5:#c9d1cd;--r4:#b7c1b6;--r3:#a6b2a1;--r2:#95a190;--r1:#84907f;--r0:#707c6b;
 position:relative;height:100vh;height:100svh;min-height:600px;max-height:960px;overflow:hidden;background:var(--sky);color:var(--on);transition:background-color 1s,color .6s}
 #stage[data-state=asking],#stage[data-state=quiet]{--sky:#2f362b;--on:#e2ffcc;--r5:#2a3127;--r4:#272d23;--r3:#232920;--r2:#20261d;--r1:#1d231a;--r0:#1a2017}
-#stage[data-state=asking],#stage[data-state=asking] .ridge{transition-duration:4.6s;transition-timing-function:ease-in}
-#picture{position:absolute;inset:0;width:100%;height:100%;font-family:var(--text);font-weight:800;letter-spacing:-.03em}
+#stage[data-state=asking],#stage[data-state=asking] .ridge{transition-duration:calc(var(--hush)*.8s);transition-timing-function:ease-in}
+#picture,.was{position:absolute;inset:0;width:100%;height:100%;font-family:var(--text);font-weight:800;letter-spacing:-.03em}
 .ridge{transition:fill 1s}
 .r0{fill:var(--r0)}.r1{fill:var(--r1)}.r2{fill:var(--r2)}.r3{fill:var(--r3)}.r4{fill:var(--r4)}.r5{fill:var(--r5)}
 .front{fill:var(--ink)}
@@ -37,23 +37,32 @@ position:relative;height:100vh;height:100svh;min-height:600px;max-height:960px;o
 .shout.go{animation:away 1.5s cubic-bezier(.3,.1,.5,1) both}
 @keyframes away{0%{opacity:0;transform:scale(.5)}14%{opacity:1;transform:scale(1)}30%{opacity:1;transform:scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.12)}}
 .wind path{fill:none;stroke:var(--mint);stroke-width:1;opacity:0;stroke-dasharray:240 3000;stroke-dashoffset:240}
-[data-state=asking] .wind path{animation:blow 3.4s linear calc(.6s + var(--i)*.3s) both}
+[data-state=asking] .wind path{animation:blow calc(var(--hush)*.6s) linear calc(var(--hush)*(.1s + var(--i)*.045s)) both}
 @keyframes blow{0%{opacity:0;stroke-dashoffset:240}25%{opacity:.4}75%{opacity:.3}100%{opacity:0;stroke-dashoffset:-1300}}
+
+/* 길이 나오면 바닥이 올라오고, 앞서 있던 능선은 스러집니다. */
+.was{animation:gone .9s both}
+@keyframes gone{to{opacity:0}}
+[data-road] #picture{animation:come .9s both}
+[data-state=calling],[data-state=asking],[data-state=echo]{cursor:pointer}
 
 header{position:relative;display:flex;align-items:center;justify-content:space-between;padding:8px var(--pad) 0}
 .mark{text-decoration:none;font-weight:800;font-size:18px;letter-spacing:-.03em}
 #sound{border:0;background:none;min-height:44px;padding:0;font-size:14px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-#sky{position:relative;padding:4px var(--pad) 0}
-#lead{font-size:15px;line-height:1.45;font-weight:600;max-width:27em}
-#name{font-weight:800;font-size:clamp(88px,min(30vw,21vh),190px);line-height:1;letter-spacing:-.06em;margin:10px 0 0 -.04em;white-space:nowrap}
+#sky{position:relative;padding:6px var(--pad) 0}
+#lead{font-size:15px;line-height:1.55;font-weight:600}#lead span{display:block}
+#name{font-weight:800;font-size:clamp(88px,min(30vw,21vh),190px);line-height:1;letter-spacing:-.06em;margin:26px 0 0 -.04em;white-space:nowrap}
+#name.sum-up{margin-top:8px}
 #name.long{font-size:clamp(66px,min(22.5vw,18vh),160px);line-height:1.3}
 #name small{font-size:.24em;letter-spacing:-.03em;margin-left:.3em}
 #name b{font:700 1em/.95 var(--digits);letter-spacing:-.01em}
 #line{font-size:15px;line-height:1.5;max-width:36em}
 #line a{font-weight:700;white-space:nowrap}
+#news{display:none;border:0;background:none;padding:10px 0;min-height:44px;margin-top:6px;font-size:15px;line-height:1.5;font-weight:700;text-align:left;cursor:pointer;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+[data-state=idle] #news:enabled{display:block}
 header,#sky,#ground{transition:opacity .5s}
 [data-state=calling] #lead,[data-state=asking] #sky,[data-state=asking] header,[data-state=asking] .more,[data-state=calling] .more,[data-state=echo] .more{opacity:0;visibility:hidden}
-[data-state=quiet] #sky,[data-state=quiet] header,[data-state=quiet] #ground{animation:come 1.6s both}
+[data-state=quiet] #sky,[data-state=quiet] header,[data-state=quiet] #call,[data-state=quiet] .more{animation:come 1.2s both}
 @keyframes come{from{opacity:0}}
 #name.none{font-size:clamp(42px,13vw,104px);line-height:1.12;letter-spacing:-.05em;margin:6px 0 10px}
 
@@ -61,12 +70,23 @@ header,#sky,#ground{transition:opacity .5s}
 #ground :focus-visible{outline-color:var(--mint)}
 #call{display:block;width:100%;max-width:440px;min-height:60px;border:1px solid var(--mint);background:var(--mint);color:var(--ink);font-size:21px;font-weight:800;letter-spacing:-.03em;cursor:pointer;transition:background-color .5s,color .5s,border-color .5s}
 @media (hover:hover){[data-state=idle] #call:hover,[data-state=heard] #call:hover,[data-state=quiet] #call:hover{background:#f3ffe9}}
-[data-state=calling] #call,[data-state=echo] #call,[data-state=asking] #call{background:transparent;color:var(--mint);border-color:transparent;font-size:15px;font-weight:400}
-[data-state=asking] #call{color:#84907f}
-#unit{position:absolute;top:72px;font-size:14px;color:#b9c7ab;opacity:0;visibility:hidden}[data-state=echo] #unit{opacity:1;visibility:visible}
-.more{display:flex;align-items:center;gap:8px;min-height:48px;margin-top:6px;font-size:15px;max-width:440px}
-.more label{white-space:nowrap}
-.plain{border:0;background:none;padding:0;min-height:44px;margin-left:auto;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:14px;white-space:nowrap}
+[data-state=calling] #call,[data-state=echo] #call,[data-state=asking] #call{background:transparent;color:var(--mint);font-size:18px}
+#unit{position:absolute;top:72px;font-size:14px;color:#c9d6bb;visibility:hidden}[data-state=calling] #unit,[data-state=asking] #unit,[data-state=echo] #unit{visibility:visible}
+/* 고요가 끝난 화면에 이어지는 길 */
+#found{animation:rise .9s .15s both;max-width:560px}
+@keyframes rise{from{opacity:0;transform:translateY(28px)}}
+#found p{font-size:15px;line-height:1.5}
+#found h2{font-size:clamp(26px,7.4vw,38px);line-height:1.2;margin:2px 0 6px}
+#found .same{font-size:17px;font-weight:700}
+#found .duel{display:flex;gap:4px 18px;flex-wrap:wrap;margin-top:4px;line-height:1.2}#found .duel b{font:700 30px/1.1 var(--digits);margin:0 2px 0 4px}
+@media (max-width:899px) and (min-height:800px){#found .duel{margin-top:8px}#found .duel b{font-size:44px}}
+#found .acts{gap:10px;margin-top:14px;flex-wrap:nowrap}
+#send,#see{flex:1;display:grid;place-items:center;min-height:54px;padding:6px 10px;border:1px solid var(--mint);background:var(--mint);color:var(--ink);font-size:18px;font-weight:800;letter-spacing:-.03em;text-decoration:none;cursor:pointer}
+#see{background:transparent;color:var(--mint)}
+.more{display:flex;align-items:center;gap:8px 14px;min-height:48px;margin-top:6px;font-size:15px;max-width:440px}
+.more label{white-space:nowrap;margin-right:-6px}
+#mic{margin-left:auto}
+.plain{display:inline-flex;align-items:center;border:0;background:none;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:3px;font-size:14px;white-space:nowrap}
 select,input[type=date],input[type=time]{min-height:44px;border:1px solid currentColor;background-color:transparent;padding:6px 36px 6px 12px;font-size:16px;appearance:none;-webkit-appearance:none;text-overflow:ellipsis}
 select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%232d3329' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 13px center;background-size:10px 6px}
 #pick{min-width:0;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23e2ffcc' stroke-width='1.5'/%3E%3C/svg%3E")}
@@ -99,18 +119,38 @@ label,legend{font-size:15px;font-weight:700;padding:0}
 .seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
 .seg label:has(:checked){background:var(--char);color:var(--mint);font-weight:700}
 .seg label:has(:focus-visible){outline:3px solid var(--char);outline-offset:3px;z-index:1}
-/* 두 길을 같은 자로 그린 줄. 길이가 곧 거리입니다. */
-.walk{margin-top:24px}
-.walk p{display:flex;justify-content:space-between;gap:12px;font-weight:700;line-height:1.4}
-.walk p span{font-weight:400;font-size:15px;white-space:nowrap}
-.walk i{display:block;height:0;width:calc(var(--k)*100%);border-top:3px dotted var(--sage);margin:12px 0 8px;position:relative}
-.walk i::after{content:"";position:absolute;right:0;top:-8px;width:0;height:0;border:solid transparent;border-width:0 7px 12px;border-bottom-color:var(--sage)}
-.walk.new i{border-top:3px solid var(--char)}.walk.new i::after{border-bottom-color:var(--char)}
-.walk small{font-size:15px}
-#alike{margin-top:18px;font-size:16px;max-width:36em}#alike a{white-space:nowrap}#alike small{display:block;font-size:14px;margin-top:6px}
+/* 맞바꾸기. 밝은 쪽이 늘 가던 길, 어두운 쪽이 덜 불린 길입니다. 글자의 크기는 두 쪽이 같은 자입니다. */
+#swap{display:grid;margin:28px calc(var(--pad)*-1) 0}
+.half{--r5:#c9d1cd;--r4:#b7c1b6;--r3:#a6b2a1;--r2:#95a190;--r1:#84907f;padding:0 var(--pad);display:flex;flex-direction:column}
+.half>div:last-child{display:flex;flex-direction:column;flex:1}
+.half.new{background:#2f362b;color:var(--mint);--r5:#2a3127;--r4:#272d23;--r3:#232920;--r2:#20261d;--r1:#1a2017;padding-top:26px}
+.half.new :focus-visible{outline-color:var(--mint)}
+.half h3{font-size:clamp(23px,6.4vw,30px);line-height:1.25;letter-spacing:-.045em;margin-top:20px}
+.len{font-size:16px;margin-top:10px}.half h3+.len{margin-top:4px}
+.count{margin-top:10px}
+.count a{display:inline-flex;align-items:baseline;font-size:20px;font-weight:700;text-decoration:none}
+.count b{font:700 84px/1 var(--digits);margin-right:4px;letter-spacing:-.01em}
+.count a>span:not(.sr){margin-left:12px;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
+a[href*="genrank.com/ko-kr/c/"],a[href*="genrank.com/ko-kr/e/"],a[href*="/actions/"]{white-space:nowrap}
+.wall{display:block;width:calc(100% + var(--pad)*2);margin:auto calc(var(--pad)*-1) 0;font-family:var(--text);font-weight:800;letter-spacing:-.03em}
+.half.new .wall{height:150px}
+.wall .e{fill:var(--ink)}.half.new .e{fill:var(--mint)}
+#hinge{background:var(--mint);color:var(--ink);padding:20px var(--pad) 22px;font-size:15px}
+#hinge .same{font-size:clamp(23px,6.6vw,38px);font-weight:800;line-height:1.25;letter-spacing:-.045em;margin-bottom:6px}
+.half.new .seg label{border-color:var(--mint)}
+.half.new .seg label:has(:checked){background:var(--mint);color:var(--ink)}
+.half.new .seg label:has(:focus-visible){outline-color:var(--mint)}
+#safe dl{display:grid;grid-template-columns:repeat(3,1fr);gap:0 14px;margin-top:22px;border-top:1px solid var(--char)}
+#safe dl>div{padding:10px 0}
+#safe dt{font-size:14px;line-height:1.4}
+#safe b{display:block;font:700 34px/1.1 var(--digits);margin:4px 0}
+#safe b.none{font:700 17px/2.1 var(--text)}
+#safe small{display:block;font-size:13px;line-height:1.4}
+#safe p{font-size:15px;margin-top:12px;max-width:42em}
+.cols h3+fieldset{margin-top:12px}
 .go{background:var(--ink);color:var(--mint);margin:0 calc(var(--pad)*-1);padding:32px var(--pad)}
 .go h2{font-size:17px;line-height:1.45;letter-spacing:-.02em}
-.go .big{font:700 clamp(104px,30vw,170px)/.86 var(--digits);margin:26px 0 0;letter-spacing:-.01em}
+.go .big{font:700 clamp(80px,23vw,124px)/.9 var(--digits);margin:14px 0 0;letter-spacing:-.01em}
 .go dl{display:grid;grid-template-columns:auto 1fr;gap:0 20px;margin-top:18px;max-width:640px}
 .go dt,.go dd{border-top:1px solid #4a5445;padding:9px 0;line-height:1.45}
 .go dd{font-weight:700}.go dd small{display:block;font-size:14px;font-weight:400}
@@ -118,8 +158,8 @@ label,legend{font-size:15px;font-weight:700;padding:0}
 .go :focus-visible{outline-color:var(--mint)}
 .todo textarea{display:block;width:100%;border:1px solid var(--char);background:transparent;padding:14px;line-height:1.6;resize:none;margin-top:6px}
 #done{min-height:1.6em;margin-top:10px;font-weight:700}
-.answer,.go,.todo{margin-top:32px}
-#count p{max-width:42em;margin-top:16px}
+.go,.todo{margin-top:32px}.cols>div>.todo:first-child{margin-top:0}
+#count p{max-width:42em}#count p+p{margin-top:12px}#count table:first-of-type{margin-top:4px}
 #count table{border-collapse:collapse;width:100%;max-width:640px;margin-top:20px;font-size:15px}
 #count caption{text-align:left;font-weight:700;padding-bottom:8px}
 #count td,#count th{border-top:1px solid currentColor;padding:9px 0;text-align:left;font-weight:400;line-height:1.4}
@@ -135,7 +175,7 @@ h3{font-size:19px;line-height:1.4;letter-spacing:-.03em}
 .dots li::before{content:"";position:absolute;left:0;top:.75em;width:7px;height:2px;background:currentColor}
 .alert{background:var(--char);color:var(--mint);padding:12px var(--pad);font-size:15px}
 .cols{display:grid;gap:32px 67px;margin-top:24px}
-.cols>div>*+h2,.cols>div>*+h3{margin-top:32px}
+.cols>div>*+h3{margin-top:32px}.cols>div>*+h2{margin-top:56px}
 
 /* 이번 주 */
 .three{gap:28px 40px}
@@ -143,28 +183,31 @@ h3{font-size:19px;line-height:1.4;letter-spacing:-.03em}
 .three ul{margin-top:10px}.three p{margin-top:10px;font-size:15px}
 .three li a{font-size:20px;font-weight:800;letter-spacing:-.03em}
 .three li small{grid-column:1/-1;font-size:14px}
+#mine{border-top:1px solid var(--char);margin-top:32px;padding-top:24px;max-width:640px}#mine p{font-size:15px;margin-top:12px}
+#mine li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:baseline;border-bottom:1px solid var(--char);padding:8px 0}
+#mine li a{font-size:20px;font-weight:800;letter-spacing:-.03em}#mine small{grid-column:1/-1;font-size:14px}
 /* 산의 이름은 불린 만큼 크게 적습니다. */
 #peaks{margin-top:32px}
-#peaks li{display:grid;grid-template-columns:1fr auto;gap:0 12px;align-items:end;border-top:1px solid var(--char);padding:8px 0 10px}
-#peaks li>a:first-child{font-weight:800;font-size:calc(18px + var(--s)*44px);line-height:1.1;letter-spacing:-.05em;text-decoration:none;padding:4px 0}
+#peaks li{display:grid;grid-template-columns:auto 1fr auto;gap:0 12px;align-items:baseline;border-top:1px solid var(--char);padding:3px 0 5px}
+#peaks li>a:first-child{font-weight:800;font-size:calc(18px + var(--s)*40px);line-height:1.1;letter-spacing:-.05em;text-decoration:none;min-height:44px;display:flex;align-items:center}
 #peaks li>a:first-child:hover{text-decoration:underline}
-#peaks li>a:last-child{grid-row:1/3;grid-column:2;min-height:44px;display:flex;align-items:baseline;font-size:14px}
+#peaks li>a:last-child{min-height:44px;display:flex;align-items:baseline;padding-top:6px;font-size:14px}
 #peaks b{font:700 34px/1 var(--digits);margin-right:3px}
-#peaks small{font-size:14px}
+#peaks small{font-size:14px;line-height:1.3}#peaks .most small{font-weight:700}
 #peaks .been small::after{content:", 다녀옴";font-weight:700}
 details{border:solid var(--char);border-width:1px 0;margin-top:28px;max-width:900px;font-size:15px}
 summary{min-height:48px;padding:11px 28px 11px 0;font-weight:700;cursor:pointer;list-style:none;position:relative;font-size:16px}
 summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:8px;top:18px;width:8px;height:8px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
 [open]>summary::after{transform:rotate(225deg);top:22px}
-details h3{font-size:16px;margin-top:14px}details p:last-child{padding-bottom:18px}
+details h3{font-size:16px;margin-top:14px}details>.dots{padding-bottom:18px}details p:last-child{padding-bottom:18px}
 
 /* 산 화면 */
 #weekly figcaption{font-weight:700;font-size:15px;margin-top:20px}
 #weekly svg{display:block;width:100%;max-width:640px;margin-top:8px}
 #weekly path{fill:var(--sage)}
 #weekly text{font:700 17px var(--digits);text-anchor:middle;fill:var(--char)}
-#weekly .day{font:400 11px var(--text);text-anchor:start}#weekly .end{text-anchor:end}
+#weekly .day{font:400 13px var(--text);text-anchor:start}#weekly .end{text-anchor:end}
 .roads,.months{border-collapse:collapse;width:100%}
 .roads caption,.months caption{text-align:left;font-size:15px;font-weight:700;padding-bottom:10px}
 .roads th,.roads td,.months th,.months td{border-top:1px solid var(--char);padding:9px 0;text-align:left;font-weight:400;line-height:1.4}
@@ -176,17 +219,21 @@ details h3{font-size:16px;margin-top:14px}details p:last-child{padding-bottom:18
 .links li+li{margin-top:8px}.links{margin-top:10px}
 .cols h3+p{margin-top:10px}.cols .btn{margin-top:16px;display:inline-block;text-decoration:none}
 a.btn{display:inline-block;text-decoration:none;margin-top:18px}
-.hop{display:flex;flex-wrap:wrap;gap:6px 24px;margin-top:20px}
-.hop li{min-height:40px;display:flex;align-items:center;gap:6px;font-size:15px}.hop a{font-weight:700;font-size:17px}
+.hop{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:2px 12px;margin-top:20px}
+.hop li{min-height:44px;display:flex;align-items:center;gap:6px;font-size:15px}.hop a{font-weight:700;font-size:17px}
 
 /* 코스 화면 */
-.band{position:relative;overflow:hidden;min-height:250px;--r5:#c9d1cd;--r4:#b7c1b6;--r3:#a6b2a1;--r2:#95a190;--r1:#84907f;--r0:#707c6b;padding-bottom:128px}
+.band{position:relative;overflow:hidden;min-height:250px;display:flex;flex-direction:column;--r5:#c9d1cd;--r4:#b7c1b6;--r3:#a6b2a1;--r2:#95a190;--r1:#84907f;--r0:#707c6b;padding-bottom:22px}
 .band.dark{background:#2f362b;color:var(--mint);--r5:#2a3127;--r4:#272d23;--r3:#232920;--r2:#20261d;--r1:#1d231a;--r0:#1a2017}
 .band.dark :focus-visible{outline-color:var(--mint)}
 .band svg{position:absolute;inset:auto 0 0;width:100%;height:140px}
+/* 그 산의 메아리. 편수가 적으면 능선이 비어 있습니다. */
+.echoes{position:relative;display:flex;flex-wrap:wrap;align-items:baseline;gap:0 12px;margin-top:auto;padding:26px var(--pad) 0;min-height:104px;align-content:flex-end;font-weight:800;letter-spacing:-.04em;line-height:1.25}
+.echoes span{font-size:max(14px,calc(var(--e)*32px))}
 .band header a{min-height:44px;display:flex;align-items:center;font-size:14px}.band header .mark{font-size:18px}
 .band h1{position:relative;padding:12px var(--pad) 0;font-size:clamp(34px,9.6vw,68px);line-height:1.12;letter-spacing:-.05em}
 .said{padding:16px var(--pad) 0;font-size:15px}
+.instead{background:var(--mint);color:var(--ink);margin-top:18px;padding:14px var(--pad) 16px;font-size:15px}.instead a{display:block;font-size:19px;font-weight:800;letter-spacing:-.03em;line-height:1.4;margin-bottom:4px}
 [data-course] #route{padding-top:32px}
 [data-course] .ask{margin-top:0}
 .field input{width:100%;min-height:48px}
@@ -221,30 +268,37 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;background:var(--mint
 footer p+p{margin-top:6px}
 footer{padding:24px var(--pad) 40px;border-top:1px solid var(--char);font-size:14px}
 
-@media (max-width:359px){#steps li{grid-template-columns:80px 1fr}.seg label{font-size:15px}.roads td{font-size:22px}.more label{display:none}.walk p{display:block}}
+@media (max-width:359px){#peaks li>a:first-child{font-size:calc(18px + var(--s)*30px)}#steps li{grid-template-columns:80px 1fr}.seg label{font-size:15px}.roads td{font-size:22px}.more label{display:none}.more{gap:8px 10px}.wall .least{font-size:16.5px}#safe b{font-size:29px}#send,#see{font-size:16px}}
+@media (max-width:899px) and (max-height:760px){#name{font-size:clamp(80px,27vw,170px)}#name.sum-up{font-size:80px}#name.sum-up,#name.none{margin-top:2px}#sky{padding-top:0}[data-state=idle] #name{margin-top:18px}#news{margin-top:0}}
+@media (min-width:700px){
+ #swap{grid-template-columns:1fr 1fr}#hinge{grid-row:2;grid-column:1/-1}
+ .half{padding-top:26px}.half.new .wall{height:auto}
+}
 @media (min-width:900px){
  #lead{font-size:20px}#line{font-size:17px;max-width:min(36em,38vw)}.mark{font-size:22px}#sound{font-size:15px}
  header{padding-top:16px}
+ #name{margin-top:34px}#name.sum-up{margin-top:14px}
  #name.long{line-height:1.1}
  #ground{padding-bottom:28px}
  #mic-box{inset:auto auto 28px var(--pad);width:480px;padding:24px;border:1px solid var(--char)}
  #route{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 67px;align-items:start}
  #route h2{grid-column:1/-1}
- .ask{grid-column:1}.answer{grid-column:1}.go{grid-column:2;grid-row:2/5;margin:28px 0 0;padding:40px}
+ .ask{grid-column:1}.go{grid-column:2;grid-row:2/5;margin:28px 0 0;padding:40px}
  .todo{grid-column:1}
  .cols{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
  .three{grid-template-columns:repeat(3,minmax(0,1fr))}
- #route>.cols,#route>.todo.wide{grid-column:1/-1}
+ #route>.cols,#route>#swap,#route>.from{grid-column:1/-1}
+ #found{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:0 67px;align-items:end}
+ #how .text p:first-child{margin-top:0}
  #peaks{display:grid;grid-template:repeat(10,auto)/1fr 1fr;grid-auto-flow:column;column-gap:67px}
- .band{min-height:340px;padding-bottom:176px}.band svg{height:190px}.band h1{padding-top:20px}.band header .mark{font-size:22px}
+ .band{min-height:340px}.echoes{gap:0 22px}.echoes span{font-size:max(17px,calc(var(--e)*52px))}.band svg{height:190px}.band h1{padding-top:20px}.band header .mark{font-size:22px}
  [data-course] #route{padding-top:40px}
- [data-course] .go{margin-top:0;grid-row:1/3}
+ [data-course] .go{margin-top:0;grid-row:1/3;align-self:stretch}
  [data-course] .day{grid-column:2;grid-row:3;margin-top:40px}[data-course] .todo{grid-row:3;margin-top:40px}
- #how .cols>.dots{margin-top:-8px}
 }
 @media (prefers-reduced-motion:reduce){
  html{scroll-behavior:auto}
  #stage,#stage *{animation-duration:.01s!important;animation-delay:0s!important}
  #stage,.ridge,.w,.w.on{transform:none;transition-duration:.01s!important}
- .shout,.wind{display:none}
+ .shout,.wind,.was{display:none}
 }

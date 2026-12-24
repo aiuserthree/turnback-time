@@ -57,19 +57,31 @@ test('첫 화면에서 모든 산으로, 산 화면에서 그 산의 모든 코�
 test('자바스크립트 없이도: 산마다 편수, 조용한 산의 길과 나설 시각, AI별 횟수가 첫 HTML에', () => {
   const home = read('index.html'); const quiet = data.mountains.at(-1); const [loud] = data.mountains;
   for (const m of data.mountains) assert.ok(block(home, 'all').includes(`<b>${m.total}</b>편`), m.name);
-  assert.match(block(home, 'route'), new RegExp(`${quiet.name} [\\s\\S]*늦어도 나설 시각</h2><p class="big">\\d\\d:\\d\\d`));
-  assert.ok(pick(home, /<noscript><p>([\s\S]*?)<\/p>/).includes(`${data.answers}편 가운데 ${eun(loud.name)} ${loud.total}편, ${eun(quiet.name)} ${quiet.total}편`));
+  assert.match(block(home, 'route'), new RegExp(`<h3>${quiet.name} [\\s\\S]*늦어도 나설 시각</dt><dd><b>\\d\\d:\\d\\d`));
+  assert.ok(pick(home, /<noscript>([\s\S]*?)<\/noscript>/).includes('href="#route"'), '길로 가는 링크');
+  assert.ok(pick(home, /<noscript>([\s\S]*?)<\/noscript>/).includes(`${data.answers}편 가운데 ${eun(loud.name)} ${loud.total}편, ${eun(quiet.name)} ${quiet.total}편`));
   for (const ai of data.ais.flatMap((x) => x.names)) assert.ok(block(home, 'count').includes(ai), ai);
   for (const c of data.courses) assert.match(read(`${c.id}/index.html`), /늦어도 나설 시각<\/h2><p class="big( none">하루에 어려움|">\d\d:\d\d)/, c.id);
 });
 test('GenRank 숫자 옆에 산 순위, 질문, 산 화면 링크와 출처, 잰 주', () => {
   const home = read('index.html');
-  has(block(home, 'all'), [categoryUrl, ...data.mountains.map((m) => m.page)], '산 목록'); has(block(home, 'how'), [...questions, questionUrl(data.parks.slug)], '세는 법'); has(block(home, 'now'), [categoryUrl, updateLogUrl], '이번 주'); has(block(home, 'pair'), data.mountains.filter((m) => ['북한산', data.mountains.at(-1).name].includes(m.name)).map((m) => m.page), '두 길');
+  has(block(home, 'all'), [categoryUrl, ...data.mountains.map((m) => m.page)], '산 목록'); has(block(home, 'how'), [...questions, questionUrl(data.parks.slug)], '세는 법'); has(block(home, 'now'), [categoryUrl, updateLogUrl], '이번 주'); has(block(home, 'swap'), data.mountains.filter((m) => ['북한산', data.mountains.at(-1).name].includes(m.name)).map((m) => m.page), '두 길'); assert.match(block(home, 'swap'), new RegExp(`${data.answers}편\\(${data.period}\\)[\\s\\S]*출처: GenRank.com`), '두 길의 기간과 분모');
   for (const m of data.mountains) {
     const html = read(`${m.slug}/index.html`); has(block(html, 'heard'), [m.page, ...questions, updateLogUrl], m.name);
     for (const c of data.courses.filter((x) => x.mountain === m.name)) { const course = read(`${c.id}/index.html`); has(pick(course, /<p class="said">([\s\S]*?)<\/p>/), [m.page, ...questions], c.id); assert.ok(course.includes(data.period), c.id); }
   }
   for (const p of pages) { const html = read(`${p}index.html`); assert.ok(html.includes('출처: GenRank.com') && html.includes(data.period), p); }
+});
+test('자주 불린 산의 코스 화면에는 덜 불린 산의 비슷한 길, 덜 불린 산의 코스 화면에는 없음', () => {
+  for (const c of data.courses) {
+    const html = read(`${c.id}/index.html`); const m = data.mountains.find((x) => x.name === c.mountain);
+    if (m.quiet) assert.ok(!html.includes('class="instead"'), c.id); else assert.match(html, new RegExp(`usual=${c.id}#route">이 길 대신 덜 불린 ${data.mountains.at(-1).name} `), c.id);
+    assert.equal(pick(html, /<p class="echoes"[^>]*>([\s\S]*?)<\/p>/).split('<span').length - 1, Math.ceil(m.total / 10), `${c.id} 메아리의 수`);
+  }
+});
+test('처음 온 사람에게 지난번 자리는 숨어 있고, 첫 화면에서 길로 바로 가는 링크가 있음', () => {
+  const home = read('index.html');
+  assert.match(home, /<div id="mine" hidden>/); assert.match(home, /id="to-road"[^>]*href="#route">길부터 보기/); assert.match(home, /이 기기에만 적어 두고 밖으로 보내지 않습니다/);
 });
 test('덜 알려진 산의 길에는 입산 마감과 통제 확인 안내가 함께', () => {
   for (const m of data.mountains.filter((x) => x.quiet)) for (const c of data.courses.filter((x) => x.mountain === m.name)) {

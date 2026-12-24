@@ -1,10 +1,10 @@
 // 화면 세 가지(첫 화면, 산, 코스)의 첫 HTML. 자바스크립트가 꺼져도 편수와 길은 여기 적힌 대로 읽힙니다.
-import { PACES, MARGINS, DOWN_RATIOS, clock, span, dateLabel } from '../lib/plan.mjs';
+import { PACES, MARGINS, DOWN_RATIOS, clock, span } from '../lib/plan.mjs';
 import { categoryUrl, questionUrl } from '../lib/links.mjs';
 import { esc, eul, eun, gwa, iga, out, shortDay } from '../lib/words.mjs';
 import { halfFact } from '../lib/facts.mjs';
 import { freshHtml, noticeText } from './fresh.mjs';
-import { LEAD, countHtml, dayRadios, leadFor, mountainOf, quietOnes, routeHtml, shareOf } from './parts.mjs';
+import { LEAD, countHtml, dayRadios, echoLine, leadFor, mountainOf, newsOf, quietOnes, routeHtml, shareOf } from './parts.mjs';
 import { band, landscape, layout } from './scene.mjs';
 import { UNIT } from './timing.mjs';
 import { USUAL, answerText, compareText, compute, coursesOf, familyText, gateLine, goHtml, latestText, lengthText, likest, monthsHtml, notesHtml, officialLinks, query, shorterHtml, stepsHtml, sumHtml, weekend } from './trip.mjs';
@@ -75,15 +75,22 @@ function stageHtml(data, m, { root, here }) {
     <h1 id="lead">${here ? leadFor(m.name) : LEAD}</h1>
     <p id="name"${m.name.length > 3 ? ' class="long"' : ''}>${m.name}</p>
     <p id="line"></p>
-    <noscript><p>${data.period}, 산을 물은 AI 답 ${data.answers}편 가운데 ${fact}에 이름이 나왔습니다. 메아리를 들으려면 자바스크립트를 켜 주세요.</p><style>#ground>*{display:none!important}</style></noscript>
+    ${here ? '' : `<button id="news" type="button">${newsOf(data).text}</button>`}
+    <noscript><style>#news{display:none!important}</style><p>${data.period}, 산을 물은 AI 답 ${data.answers}편 가운데 ${fact}에 이름이 나왔습니다. 메아리를 들으려면 자바스크립트를 켜 주세요. <a href="#route">길 보기</a></p><style>#ground>*{display:none!important}</style></noscript>
   </div>
   <div id="ground">
+    <div id="found" hidden>
+      <div id="found-text"></div>
+      <div class="acts"><button id="send" type="button">이 길 보내기</button><a id="see" href="#route">${here ? '이 길 자세히' : '두 길 견주기'}</a></div>
+    </div>
     <button id="call" type="button">불러 보기</button>
-    <p id="unit">메아리 하나가 답 ${UNIT}편. 남는 몫은 작게 울립니다.</p>
+    <p id="unit"></p>
     <div class="more">
       <label for="pick">부를 산</label>
       <select id="pick">${data.mountains.map((x) => `<option${x === m ? ' selected' : ''}>${x.name}</option>`).join('')}</select>
-      <button id="mic" class="plain" type="button" aria-expanded="false" aria-controls="mic-box">내 목소리로 부르기</button>
+      <button id="mic" class="plain" type="button" aria-expanded="false" aria-controls="mic-box">직접 외치기</button>
+      <a id="to-road" class="plain" href="#route">길부터 보기</a>
+      <button id="again" class="plain" type="button" hidden>다시 듣기</button>
     </div>
   </div>
   <div id="mic-box" role="dialog" aria-labelledby="mic-title" hidden>
@@ -128,7 +135,8 @@ function weekHtml(data, root) {
 <div><h3>더 조용해진 산</h3>${quieter ? list(quieter.map((x) => [x.name, `${x.late.answers}편 중 ${x.late.n}편`, `앞 4주에는 ${x.early.answers}편 중 ${x.early.n}편`]), '앞 4주보다 뚜렷이 줄어든 산은 없습니다.') : '<p>8주 동안 줄곧 잰 AI가 없거나 주가 모자라 견줄 수 없습니다.</p>'}</div>
 </div>
 ${quieter ? `<p class="from">더 조용해진 산은 최근 4주와 그 앞 4주를 견준 것입니다. 주마다 재는 AI가 달라, 8주 내내 답이 있던 AI ${steady}곳의 답만 셌습니다. 답 백 편에 몇 편 차이라 우연일 수도 있습니다.</p>` : ''}
-<p class="from fresh">${freshHtml(data.status, data.today)}</p></section>`;
+<p class="from fresh">${freshHtml(data.status, data.today)}</p>
+<div id="mine" hidden><h3>지난번에 부른 산</h3><ul id="mine-list"></ul><p>부른 산과 그때의 주는 이 기기에만 적어 두고 밖으로 보내지 않습니다. <button id="forget" class="link" type="button">지우기</button> <span id="mine-say" role="status"></span></p></div></section>`;
 }
 
 // 산마다 몇 편이 불렀나. 글자의 크기가 편수를 따라갑니다.
@@ -142,7 +150,7 @@ function peaksHtml(data, root) {
   return `<section id="all"><h2>${most.total === quietest.total ? `코스가 가장 많은 ${iga(most.name)}<br>가장 덜 불렸습니다` : `코스가 가장 많은 ${eun(most.name)}<br>${answers}편 가운데 ${most.total}편`}</h2>
 <div class="text"><p>국립공원공단 파일에 ${most.name}국립공원 코스는 <b>${most.file}개</b>로, 여기 실은 산 가운데 가장 많습니다. ${data.period}, 산을 물은 AI 답 ${answers}편 가운데 ${iga(most.name)} 나온 것은 <b>${most.total}편</b>입니다.${most.note ? ` ${most.note}` : ''}</p>
 <p>덜 불린 ${half.mountains}곳에 공단 코스 ${half.allCourses}개 가운데 ${half.courses}개(${percent(half.courses, half.allCourses)})가 있습니다. 그 산들이 불린 것은 모두 ${half.allSaid}번 가운데 ${half.said}번(${percent(half.said, half.allSaid)})입니다. 공단 파일에 없는 한라산은 이 셈에서 뺐습니다. 출처: ${out(categoryUrl, 'GenRank.com')}, ${out(data.sources.knps.url, data.sources.knps.name)}</p></div>
-<ol id="peaks">${mountains.map((m) => `<li data-slug="${m.slug}" style="--s:${Math.sqrt(m.total / Math.max(1, mountains[0].total)).toFixed(2)}"><a href="${root}${m.slug}/index.html">${m.name}</a><small>${m.file ? `공단 코스 ${m.file}개` : '공단 파일에 없음'}</small>${out(m.page, `<b>${m.total}</b>편<span class="sr">, GenRank.com에서 보기</span>`)}</li>`).join('')}</ol>
+<ol id="peaks">${mountains.map((m) => `<li data-slug="${m.slug}"${m === most ? ' class="most"' : ''} style="--s:${Math.sqrt(m.total / Math.max(1, mountains[0].total)).toFixed(2)}"><a href="${root}${m.slug}/index.html">${m.name}</a><small>${m.file ? `공단 코스 ${m.file}개` : '공단 파일에 없음'}</small>${out(m.page, `<b>${m.total}</b>편<span class="sr">, GenRank.com에서 보기</span>`)}</li>`).join('')}</ol>
 <p class="from">${data.period}, 답 ${answers}편 가운데 그 산이 나온 답. 숫자를 누르면 GenRank.com의 그 산이나 산 순위 화면이 열립니다.</p></section>`;
 }
 
@@ -169,18 +177,21 @@ export function homePage(ctx) {
 ${stageHtml(data, loud, { root })}
 <section id="route" tabindex="-1">
   <h2>늘 가던 길만큼 걷고,<br>덜 불린 산으로</h2>
-  <div class="ask">
-    <div class="field"><label for="usual">늘 가던 길</label><select id="usual">${data.mountains.filter((m) => !m.quiet).map((m) => `<optgroup label="${m.name}">${coursesOf(data, m.name).map((c) => `<option value="${c.id}"${c.id === usual ? ' selected' : ''}>${m.name} ${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
-    <fieldset><legend>가장 덜 불린 산</legend><div class="seg" id="quiet">${quiet.map((m) => `<label><input type="radio" name="quiet" value="${m.name}"${m === q ? ' checked' : ''}><span>${m.name}<small>${m.total}편</small></span></label>`).join('')}</div></fieldset>
-    <fieldset><legend>가는 날</legend><div class="seg" id="day">${dayRadios(days, days[0])}</div></fieldset>
+  <div id="swap">
+    <div class="half old"><div class="field"><label for="usual">늘 가던 길</label><select id="usual">${data.mountains.filter((m) => !m.quiet).map((m) => `<optgroup label="${m.name}">${coursesOf(data, m.name).map((c) => `<option value="${c.id}"${c.id === usual ? ' selected' : ''}>${m.name} ${esc(c.name)}</option>`).join('')}</optgroup>`).join('')}</select></div>
+    <div id="was">${route.was}</div></div>
+    <div id="hinge" aria-live="polite">${route.hinge}</div>
+    <div class="half new"><fieldset><legend>가장 덜 불린 산</legend><div class="seg" id="quiet">${quiet.map((m) => `<label><input type="radio" name="quiet" value="${m.name}"${m === q ? ' checked' : ''}><span>${m.name}<small>${m.total}편</small></span></label>`).join('')}</div></fieldset>
+    <div id="is">${route.is}</div></div>
   </div>
-  <div class="answer">
-    <div id="pair">${route.pair}</div>
-    <p id="alike">${route.alike}</p>
+  <p class="from">${route.scale}</p>
+  <div class="cols"><div>
+    <h3>나서기 전에</h3>
+    <fieldset><legend>가는 날</legend><div class="seg" id="day">${dayRadios(days, days[0])}</div></fieldset>
+    <div id="safe" aria-live="polite">${route.safe}</div>
     <p><a id="road" class="btn" href="${root}${route.v.course.id}/index.html">나설 시각을 바꿔 돌아설 시각 보기</a></p>
   </div>
-  <div class="go" id="go" aria-live="polite">${route.go}</div>
-  ${sendHtml('대화방에 보낼 문장', route.message, true)}
+  <div>${sendHtml('대화방에 보낼 문장', route.message, true)}</div></div>
 </section>
 ${weekHtml(data, root)}
 ${peaksHtml(data, root)}
@@ -221,14 +232,14 @@ export function mountainPage(ctx, m) {
   const path = `${m.slug}/`;
   const said = `${eun(m.name)} ${m.total ? `산을 물은 AI 답 ${data.answers}편 가운데 ${m.total}편이 부른 산이야` : `산을 물은 AI 답 ${data.answers}편에 이름이 없던 산이야`} (${data.period}, 출처: GenRank.com). 같이 가 볼래? 코스 ${list.length}개.`;
   return doc(ctx, {
-    path, image: m.slug, attrs: `data-mountain="${m.name}"`,
+    path, image: m.slug, attrs: `data-mountain="${m.name}" data-usual="${usualFor(data)}"`,
     title: `${eul(m.name)} 부르면 - AI 답 ${data.answers}편 ${m.total ? `가운데 ${m.total}편이 대답합니다` : '어디에서도 대답이 없습니다'} | ${NAME}`,
     desc: `${data.period}, ${shareOf(data, m)}. ${m.name} 코스 ${list.length}개마다 늦어도 몇 시에 나서야 하는지 겨울과 여름으로 봅니다.`,
     imageAlt: `${m.name}의 메아리. 그림에 적힌 기간의 편수입니다.`,
     body: (root) => `<main>
 ${stageHtml(data, m, { root, here: true })}
 <section id="heard"><h2>${m.total ? `${iga(m.name)} 나온 답 ${m.total}편` : `${iga(m.name)} 나온 답은 없었습니다`}</h2>
-<div class="cols"><div id="count">${countHtml(data, m)}</div><div>${weeklyHtml(data, m)}<p class="from fresh">${freshHtml(data.status, date)}</p></div></div>
+<div class="cols"><div>${weeklyHtml(data, m)}</div><div><div id="count">${countHtml(data, m)}</div><p class="from fresh">${freshHtml(data.status, date)}</p></div></div>
 </section>
 <section id="route" tabindex="-1"><h2>${m.name}의 길 ${list.length}개</h2>
 <div class="cols"><div>
@@ -255,6 +266,7 @@ export function coursePage(ctx, course) {
   const a = answerText(v);
   const g = gateLine(v);
   const path = `${course.id}/`;
+  const twin = m.quiet ? null : likest(coursesOf(data, quietOnes(data)[0].name), course);
   const winter = compute(data, { ...s, date: `${date.slice(0, 4)}-12-22` });
   return doc(ctx, {
     path, image: m.slug, attrs: `data-course="${course.id}"`, imageAlt: `${m.name}의 메아리. 그림에 적힌 기간의 편수입니다.`,
@@ -262,9 +274,11 @@ export function coursePage(ctx, course) {
     desc: `${m.name} ${course.name}, ${course.from}에서 ${course.goal}까지 ${lengthText(course)}. 동짓날에는 늦어도 나설 시각이 ${latestText(winter)}입니다. ${eun(m.name)} ${data.period}, AI 답 ${data.answers}편 가운데 ${m.total}편에 나왔습니다.`,
     body: (root) => `<div class="band${m.quiet ? ' dark' : ''}"><svg viewBox="0 0 390 170" preserveAspectRatio="none" aria-hidden="true">${band(390, 170)}</svg>
 <header><a class="mark" href="${root}index.html">${NAME}</a><a href="${root}${m.slug}/index.html">${m.name} 불러 보기</a></header>
-<h1>${m.name}<br>${esc(course.name)}</h1></div>
+<h1>${m.name}<br>${esc(course.name)}</h1>
+${echoLine(m)}</div>
 <main>
 <p class="said">${eun(m.name)} ${shareOf(data, m).replace(iga(m.name), '이름이')}${m.total ? '에 나왔습니다' : ''} (${data.period}). ${out(m.page, '출처: GenRank.com')}, 질문 ${data.questions.map((q, i) => out(questionUrl(q.slug), `<span class="sr">${esc(q.text)} </span>${i + 1}`)).join(' ')}</p>
+${twin ? `<p class="instead"><a href="${root}index.html?usual=${course.id}#route">이 길 대신 덜 불린 ${twin.course.mountain} ${esc(twin.course.name)}</a> ${compareText(twin, course)}</p>` : ''}
 <section id="route" tabindex="-1">
 <form class="ask" onsubmit="return false">
   <div class="field"><label for="date">가는 날</label><input type="date" id="date" value="${s.date}" min="2020-01-01" max="2050-12-31"></div>
@@ -284,16 +298,16 @@ export function coursePage(ctx, course) {
 <div class="day"><ol id="steps">${stepsHtml(v)}</ol><ul id="notes" class="dots">${notesHtml(data, v, s)}</ul></div>
 ${sendHtml('가족에게 보낼 문장', familyText(v, s, ctx.siteUrl ? `${ctx.siteUrl}/${path}?${query(s)}` : ''), true)}
 </section>
-<section><div class="cols"><div><h2>더 짧은 길</h2><div id="shorter">${shorterHtml(data, s, v, root)}</div><p><a href="${root}${m.slug}/index.html#route">${m.name}의 길 모두 보기</a></p></div>
-<div><h2>달마다 늦어도 나설 시각</h2><table class="months"><caption>위에서 고른 빠르기와 여유, 달마다 15일</caption><thead><tr><th scope="col">달</th><th scope="col">해 짐</th><th scope="col">늦어도 출발</th><th scope="col">돌아서기</th></tr></thead><tbody id="months">${monthsHtml(data, s)}</tbody></table></div></div></section>
-<section id="how"><h2>이렇게 셈합니다</h2><div class="cols"><div><div id="sum">${sumHtml(v, s)}</div>
-<fieldset><legend>내려오는 시간</legend><div class="seg">${radios('ratio', DOWN_RATIOS.map((x) => [x.key, x.label]), s.ratio)}</div></fieldset></div>
-<ul class="dots"><li>내려오는 시간은 공식 자료에 없어서 오를 때와 같다고 봅니다. 다녀오는 시간 전체만 적힌 코스는 절반을 가는 시간으로 보고, 0.8배를 쓰지 않습니다.</li>
+<section><div class="cols"><div><h2>더 짧은 길</h2><div id="shorter">${shorterHtml(data, s, v, root)}</div><p><a href="${root}${m.slug}/index.html#route">${m.name}의 길 모두 보기</a></p>
+<h2 id="how">이렇게 셈합니다</h2><div id="sum">${sumHtml(v, s)}</div>
+<fieldset><legend>내려오는 시간</legend><div class="seg">${radios('ratio', DOWN_RATIOS.map((x) => [x.key, x.label]), s.ratio)}</div></fieldset>
+<details><summary>셈할 때 정한 것</summary><ul class="dots"><li>내려오는 시간은 공식 자료에 없어서 오를 때와 같다고 봅니다. 다녀오는 시간 전체만 적힌 코스는 절반을 가는 시간으로 보고, 0.8배를 쓰지 않습니다.</li>
 <li>걷는 빠르기의 배수(${PACES.map((p) => `${p.label} ${p.factor}배`).join(', ')})와 여유는 가정입니다. 쉬는 시간은 여유에 넣어 잡으세요.</li>
 <li>길의 절반도 못 가서 돌아서야 하면 오르지 않는 편이 낫다고 말합니다.</li>
 <li>시각은 5분 단위입니다. 돌아설 시각은 이르게, 도착 시각은 늦게 맞춥니다.</li>
 <li>골짜기와 북쪽 비탈은 산그늘이 져서 먼저 어두워집니다. 눈길과 젖은 바위에서는 공식 시간보다 오래 걸립니다.</li>
-<li>해 지는 시각은 산의 좌표와 날짜로 셈합니다. ${out('https://astro.kasi.re.kr/life/pageView/6', '한국천문연구원이 공개한 값')} 44일과 견주니 차이가 모두 0.5분 안이었습니다.</li></ul></div></section>
+<li>해 지는 시각은 산의 좌표와 날짜로 셈합니다. ${out('https://astro.kasi.re.kr/life/pageView/6', '한국천문연구원이 공개한 값')} 44일과 견주니 차이가 모두 0.5분 안이었습니다.</li></ul></details></div>
+<div><h2>달마다 늦어도 나설 시각</h2><table class="months"><caption>위에서 고른 빠르기와 여유, 달마다 15일</caption><thead><tr><th scope="col">달</th><th scope="col">해 짐</th><th scope="col">늦어도 출발</th><th scope="col">돌아서기</th></tr></thead><tbody id="months">${monthsHtml(data, s)}</tbody></table></div></div></section>
 </main>`,
   });
 }

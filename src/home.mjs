@@ -1,8 +1,8 @@
 // 첫 화면: 산 부르기, 덜 불린 산의 비슷한 길, 다녀온 산 표시
 import { kstDay } from '../lib/words.mjs';
-import { dayRadios, quietOnes, routeHtml } from './parts.mjs';
+import { dayRadios, mineHtml, quietOnes, routeHtml } from './parts.mjs';
 import { USUAL, icsText, latestText, leaveEvents, query, weekend } from './trip.mjs';
-import { been } from './keep.mjs';
+import { been, forgetCalled } from './keep.mjs';
 import { fitMessage, pageUrl, wireSend } from './send.mjs';
 import { startStage } from './stage.mjs';
 
@@ -22,12 +22,11 @@ export function startHome(data) {
   const state = { usual: known(asked.get('usual')) ? asked.get('usual') : document.body.dataset.usual, quiet: quietOnes(data)[0].name, date: days[0] };
   $('day').innerHTML = dayRadios(days, state.date);
   let v;
+  let route;
   function draw() {
-    const route = routeHtml(data, state, (id) => pageUrl(`${id}/?${query({ ...USUAL, date: state.date })}`));
+    route = routeHtml(data, state, (id) => pageUrl(`${id}/?${query({ ...USUAL, date: state.date })}`));
     v = route.v;
-    $('pair').innerHTML = route.pair;
-    $('alike').innerHTML = route.alike;
-    $('go').innerHTML = route.go;
+    for (const part of ['was', 'hinge', 'is', 'safe']) $(part).innerHTML = route[part];
     fitMessage(route.message);
     $('road').href = `./${v.course.id}/index.html?${query({ ...USUAL, date: state.date })}`;
     $('calendar').hidden = !latestText(v).includes(':');
@@ -43,14 +42,26 @@ export function startHome(data) {
   for (const li of document.querySelectorAll('#peaks li')) li.classList.toggle('been', visited.includes(li.dataset.slug));
 
   draw();
-  startStage(data, {
+  const { before } = startStage(data, {
     chosen: (m) => { // 스스로 고른 산이 자주 불린 산이면 그 산의 대표 코스를 「늘 가던 길」로 봅니다.
       if (m.quiet) state.quiet = m.name; else state.usual = m.main;
       draw();
     },
     heard: (m) => {
-      if (m.quiet) { state.quiet = m.name; draw(); }
-      return state.quiet;
+      if (!m.quiet) return { road: state.quiet };
+      state.quiet = m.name;
+      draw();
+      return { found: route };
     },
+  });
+
+  // 지난번에 부른 산. 처음 온 사람에게는 보이지 않습니다.
+  $('mine').hidden = !before.length;
+  $('mine-list').innerHTML = mineHtml(before);
+  $('forget').addEventListener('click', () => {
+    forgetCalled();
+    $('mine-list').innerHTML = '';
+    $('forget').hidden = true;
+    $('mine-say').textContent = '이 기기에서 지웠습니다.';
   });
 }

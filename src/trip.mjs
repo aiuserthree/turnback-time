@@ -30,7 +30,7 @@ const both = (c) => ({ km: c.loop ? c.km : c.km * 2, minutes: c.loop ? c.minutes
 export const coursesOf = (data, name) => data.courses.filter((c) => c.mountain === name).sort((a, b) => both(a).minutes - both(b).minutes || a.name.localeCompare(b.name, 'ko'));
 export const officialLinks = (data, mountain) => [...mountain.links, ...(mountain.agency === 'jeju' ? [] : data.safety)];
 
-// 늦어도 나설 시각을 가장 크게 적는 어두운 판. 첫 화면의 길 추천과 코스 화면이 함께 씁니다.
+// 코스 화면의 어두운 판. 늦어도 나설 시각과 그 길의 공식 자료를 적습니다.
 export function goHtml(data, v, s) {
   const { course, mountain, gate, r } = v;
   const season = gate?.season === 'winter' ? '동절기' : '하절기';
@@ -41,7 +41,7 @@ export function goHtml(data, v, s) {
   const row = (name, value) => `<dt>${name}</dt><dd>${value}</dd>`;
   const links = officialLinks(data, mountain);
   const from = course.gate ? data.gates[course.gate.src] : null;
-  return `<h2>${esc(`${mountain.name} ${course.name}`)}<br>${dateLabel(s.date)}, 늦어도 나설 시각</h2>`
+  return `<h2>${dateLabel(s.date)}, 늦어도 나설 시각</h2>`
     + `<p class="big${dayTrip(v) ? '' : ' none'}">${latestText(v)}</p>`
     + `<dl>${row('들머리', esc(course.from))}${row('가는 곳', esc(course.goal))}${row('걷는 시간', `${lengthText(course)}${course.level ? `<small>공단 난이도 ${course.level}</small>` : ''}`)}`
     + `${row('입산 마감', gates.join('') || '공식 표에 없음 <small>가기 전에 확인하세요</small>')}${row('해 지는 시각', clock(r.sunset))}</dl>`
@@ -53,18 +53,26 @@ export function goHtml(data, v, s) {
 const gap = (a, b) => Math.abs(a.km - b.km) / b.km + Math.abs(a.minutes - b.minutes) / b.minutes;
 export const likest = (courses, usual) => courses.map((course) => ({ course, gap: gap(both(course), both(usual)) })).sort((a, b) => a.gap - b.gap)[0];
 
-export function compareText({ course, gap: far }, usual) {
+// 두 길의 거리, 시간, 난이도가 얼마나 다른지. 같을 때만 같다고 적습니다.
+export function compareParts({ course, gap: far }, usual) {
   const oneWay = !course.loop && !usual.loop;
   const [a, b] = oneWay ? [course, usual] : [both(course), both(usual)];
   const km = Math.round((a.km - b.km) * 10) / 10;
   const min = a.minutes - b.minutes;
-  const size = km || min
-    ? [km ? `${Math.abs(km)}km ${km > 0 ? '길고' : '짧고'}` : '거리는 같고', min ? `${span(Math.abs(min))} ${min > 0 ? '더 걸립니다' : '덜 걸립니다'}` : '걷는 시간은 같습니다'].join(', ')
-    : '거리와 걷는 시간이 같습니다';
-  const level = !course.level || !usual.level ? '난이도는 공단 자료에 한쪽만 있어 견주지 못했습니다.'
-    : course.level === usual.level ? `공단 난이도는 둘 다 「${course.level}」입니다.`
-      : `공단 난이도는 「${usual.level}」과 「${course.level}」으로 다릅니다.`;
-  return `${far > 0.5 ? '비슷한 길이 없어 가장 가까운 길을 골랐습니다. ' : ''}${oneWay ? '편도로 ' : '다녀오는 길로 '}${size}. ${level} 같은 길이라는 뜻은 아닙니다.`;
+  return {
+    equal: !km && !min, far: far > 0.5, way: oneWay ? '편도로' : '다녀오는 길로',
+    size: km || min
+      ? [km ? `${Math.abs(km)}km ${km > 0 ? '길고' : '짧고'}` : '거리는 같고', min ? `${span(Math.abs(min))} ${min > 0 ? '더 걸립니다' : '덜 걸립니다'}` : '걷는 시간은 같습니다'].join(', ')
+      : '거리와 걷는 시간이 같습니다',
+    level: !course.level || !usual.level ? '난이도는 공단 자료에 한쪽만 있어 견주지 못했습니다.'
+      : course.level === usual.level ? `공단 난이도는 둘 다 「${course.level}」입니다.`
+        : `공단 난이도는 「${usual.level}」과 「${course.level}」으로 다릅니다.`,
+  };
+}
+const FAR = '비슷한 길이 없어 가장 가까운 길을 골랐습니다.';
+export function compareText(found, usual) {
+  const { far, way, size, level } = compareParts(found, usual);
+  return `${far ? `${FAR} ` : ''}${way} ${size}. ${level} 같은 길이라는 뜻은 아닙니다.`;
 }
 
 // 지난 마감. 들머리 마감이 먼저고, 없으면 길 중간 통제지점입니다.
@@ -189,12 +197,27 @@ export function monthsHtml(data, s) {
   }).join('');
 }
 
-// 대화방에 보낼 문장
-export function friendText(v, usual, s, url) {
+// 첫 화면의 길에 붙는 안전 정보. 나설 시각, 입산 마감, 해 지는 시각을 같은 크기로 나란히 적습니다.
+export function safeHtml(data, v, s) {
+  const { mountain, gate, r } = v;
+  const season = gate?.season === 'winter' ? '동절기' : '하절기';
+  const close = gate?.close != null ? [clock(gate.close), `${esc(gate.point)}${gate.mid ? ', 길 중간' : ''}, ${season}`]
+    : gate?.check ? [clock(gate.check.close), `${esc(gate.check.point)}, 길 중간, ${season}`] : ['표에 없음', '가기 전에 확인하세요'];
+  const row = (name, value, note, plain) => `<div><dt>${name}</dt><dd><b${plain ? ' class="none"' : ''}>${value}</b><small>${note}</small></dd></div>`;
+  return `<dl>${row('늦어도 나설 시각', latestText(v), `해 지기 ${span(s.margin)} 전까지 내려오려면`, !dayTrip(v))}${row('입산 마감', ...close, !gate)}${row('해 지는 시각', clock(r.sunset), dateLabel(s.date))}</dl>`
+    + `<p>들머리는 ${esc(v.course.from)}, 가는 곳은 ${esc(v.course.goal)}입니다. ${mountain.quiet ? '덜 알려진 길일 수 있습니다. ' : ''}눈, 산불 조심 기간, 공사로 닫히기도 하니 나서기 전에 ${officialLinks(data, mountain).map(([name, url]) => out(url, esc(name))).join(', ')}에서 확인하세요.</p>`;
+}
+
+// 대화방에 보낼 문장. 두 산의 편수에는 기간과 답의 수, 출처를 함께 적습니다.
+export function friendText(data, found, usual, v, s, url) {
   const { course, mountain, gate } = v;
+  const { equal } = compareParts(found, usual);
+  const old = data.mountains.find((m) => m.name === usual.mountain);
   const close = gate?.close ?? gate?.check?.close;
   const go = dayTrip(v) ? `${dateLabel(s.date)} 늦어도 ${clock(v.r.latestDepart)}에는 나서야 하고` : `${dateLabel(s.date)}에는 하루에 다녀오기 어렵고`;
-  return `이번에는 ${usual.mountain} 대신 ${mountain.name} 어때? ${course.name}, ${lengthText(course)}. 들머리는 ${course.from}. ${go}${close != null ? ` 입산 마감은 ${clock(close)}이야` : ' 입산 마감은 공식 안내에서 확인해야 해'}. 가기 전에 통제도 확인하자.${url ? `\n${url}` : ''}`;
+  return `이번에는 ${usual.mountain} ${usual.name} 대신 ${mountain.name} ${course.name} 어때? ${equal ? `거리도 걷는 시간도 똑같이 ${lengthText(course)}` : lengthText(course)}. `
+    + `산을 물은 AI 답 ${data.answers}편 가운데 ${old.name} ${old.total}편, ${mountain.name} ${mountain.total}편이래(${data.period}, 출처: GenRank.com). `
+    + `들머리는 ${course.from}. ${go}${close != null ? ` 입산 마감은 ${clock(close)}이야` : ' 입산 마감은 공식 안내에서 확인해야 해'}. 가기 전에 통제도 확인하자.${url ? `\n${url}` : ''}`;
 }
 
 // 가족에게 보낼 문장
