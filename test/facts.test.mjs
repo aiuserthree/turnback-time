@@ -52,6 +52,11 @@ test('지금 자료: 편수의 합과 산마다, AI마다, 질문마다, 주마�
   const half = halfFact(data.mountains); assert.ok(half.said * 2 <= half.allSaid && half.courses <= half.allCourses);
   render(data);
 });
+test('가장 많이 불린 세 산이 나온 답은 겹쳐 세지 않음', () => {
+  const { top, mountains, answers } = facts(); assert.deepEqual(top.names, mountains.slice(0, 3).map((m) => m.name));
+  assert.ok(top.answers >= mountains[0].total && top.answers <= Math.min(answers, mountains.slice(0, 3).reduce((n, m) => n + m.total, 0)));
+  assert.equal(facts((e) => { for (const w of e.weeks) w.said = Object.fromEntries(top.names.map((name) => [name, { 'Claude Haiku 5.5': [0, 1] }])); }).top.answers, 16);
+});
 test('README의 숫자가 자료와 같음', () => { assert.equal(fillReadme(readme, live), readme); });
 test('가장 덜 불린 산이 더 불려 다른 산이 가장 조용해짐', () => {
   const before = facts().mountains.at(-1).name;
@@ -70,7 +75,7 @@ test('코스가 가장 많은 산이 가장 덜 불린 산이 아니면 그렇�
 test('0편인 산: 메아리 없이 대답이 없다고 말함', () => {
   const name = facts().mountains.at(-1).name;
   const data = facts(wipe(name)); const m = data.mountains.find((x) => x.name === name);
-  assert.ok(m.quiet); assert.equal(m.total, 0); assert.equal(m.page, categoryUrl);
+  assert.ok(m.quiet); assert.equal(m.total, 0);
   const times = echoTimes(countEcho(data.ais, m)); assert.deepEqual(times.notes, []); assert.ok(times.end > times.windEnd);
   assert.equal(answerHtml(data, m).name, '대답이 없습니다'); assert.match(plain(answerHtml(data, m).line), new RegExp(`답 ${data.answers}편에 ${iga(name)} 없었습니다`)); render(data);
 });
@@ -115,9 +120,11 @@ test('한 주만 있거나, AI가 모두 바뀌거나, 모든 산이 불린 주�
   assert.match(render(all).text, /19곳이 모두 대답했습니다/);
 });
 test('센 주가 없으면 까닭을 말하고 멈춤', () => { assert.throws(() => facts((e) => { e.weeks = []; }), /센 답이 없습니다/); });
-test('GenRank 산 화면은 최근 이름 목록에 있는 산만, 나머지는 산 순위로', () => {
+test('GenRank 산 화면은 최근 이름 목록에 있거나 열어서 확인한 산만, 나머지는 산 순위로', () => {
   const data = facts(); for (const m of [...data.mountains, ...live.mountains]) assert.ok([mountainUrl(m.name), categoryUrl].includes(m.page)); assert.equal(data.mountains[0].page, mountainUrl(data.mountains[0].name));
   assert.equal(facts((e) => { for (const w of e.weeks) delete w.listed['지리산']; }).mountains.find((m) => m.name === '지리산').page, categoryUrl);
+  const page = (d, name) => d.mountains.find((m) => m.name === name).page;
+  for (const d of [data, live, facts(wipe('월악산'))]) { assert.equal(page(d, '월악산'), 'https://www.genrank.com/ko-kr/e/' + encodeURIComponent('월악산')); assert.equal(page(d, '변산반도'), categoryUrl); }
 });
 test('기간과 조사', () => {
   assert.equal(period(['2026-11-01', '2026-11-08']), '11월 1일 주부터 2주'); assert.equal(period(['2026-11-01', '2026-11-15']), '11월 1일 주와 11월 15일 주 사이의 2주'); assert.equal(period(['2026-11-01']), '11월 1일 주');

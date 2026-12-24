@@ -1,4 +1,4 @@
-// 화면 검수. Playwright가 있는 컴퓨터에서만 손으로 돌립니다. 배포에는 쓰지 않습니다.
+// 화면 검수. Playwright가 있는 컴퓨터에서만 돌립니다. 배포에는 쓰지 않습니다.
 //   PLAYWRIGHT_DIR=/어디/node_modules node test/ui.check.mjs
 // 배포할 때와 같은 주소 앞부분(/turnback-time/)으로 만든 화면과, 파일로 여는 화면을 따로 만들어 봅니다.
 import { execFileSync } from 'node:child_process';

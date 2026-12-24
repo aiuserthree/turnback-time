@@ -1,5 +1,5 @@
 {
- "note": "탐방코스 파일의 코스를 하나씩 보고 쓸지 뺄지 정한 목록입니다. 두 곳 어디에도 없는 코스는 쓰지 않습니다. web은 파일의 코스유형이 비어 있어 국립공원공단 누리집의 코스 안내에서 편도인지 한 바퀴인지 확인했다는 표시입니다. 쓰는 코스는 누리집 구간 시간의 합과도 맞춰 보았습니다.",
+ "note": "AI 도구(Claude)가 탐방코스 파일의 코스를 하나씩 보고 쓸지 뺄지 정한 목록입니다. 두 곳 어디에도 없는 코스는 쓰지 않습니다. web은 파일의 코스유형이 비어 있어 국립공원공단 누리집의 코스 안내에서 편도인지 한 바퀴인지 확인했다는 표시입니다. 쓰는 코스는 누리집 구간 시간의 합과도 맞춰 보았습니다.",
  "reviewed_on": "2026-12-24",
  "courseGuide": "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do",
  "gateSource": "https://www.knps.or.kr/portal/main/contents.do?menuNo=8000198",

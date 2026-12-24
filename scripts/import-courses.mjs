@@ -1,5 +1,5 @@
 // 공공데이터포털에서 받은 두 파일을 읽어 화면에 쓰는 항목만 data/courses.json에 옮깁니다.
-// 받은 파일은 이 저장소에 넣지 않습니다. 파일이 새로 나왔을 때만 손으로 돌립니다.
+// 받은 파일은 이 저장소에 넣지 않습니다. 파일이 새로 나왔을 때만 돌립니다. 매주 갱신에는 들어 있지 않습니다.
 //   node scripts/import-courses.mjs 탐방코스.csv 한라산시간.csv
 import fs from 'node:fs/promises';
 import { createHash } from 'node:crypto';

@@ -1,4 +1,4 @@
-// 링크를 보냈을 때 뜨는 그림(public/og)과 README 그림(docs)을 만듭니다. Playwright가 있는 컴퓨터에서 손으로 돌립니다.
+// 링크를 보냈을 때 뜨는 그림(public/og)과 README 그림(docs)을 만듭니다. Playwright가 있는 컴퓨터에서 필요할 때 돌립니다. 매주 갱신에는 들어 있지 않습니다.
 //   npm run build && PLAYWRIGHT_DIR=/어디/node_modules node scripts/images.mjs
 // 그림에는 기간과 답의 수를 함께 적어, 새 주가 더해진 뒤에도 틀린 말이 되지 않게 합니다.
 import { createRequire } from 'node:module';

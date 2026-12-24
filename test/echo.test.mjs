@@ -116,7 +116,7 @@ test('저장된 자료: 편수가 맞고 이름과 수만 있음', () => {
       assert.ok(q.every((i) => Number.isInteger(i) && i >= 0 && i < max)); assert.equal(new Set(q).size, q.length); assert.ok(q.length <= w.models.find((m) => m.name === model).answers); } }
   }
 });
-test('하나씩 읽고 적은 30편과 규칙으로 센 값이 같음', () => {
+test('AI 도구로 하나씩 읽고 적은 30편과 규칙으로 센 값이 같음', () => {
   const read = JSON.parse(fs.readFileSync(new URL('../data/hand/read-2026-12-20.json', import.meta.url)));
   const week = JSON.parse(fs.readFileSync(file)).weeks.find((w) => w.week_start === read.week_start);
   assert.equal(read.answers.length, 30);

@@ -8,7 +8,7 @@ import { kstDay } from '../lib/words.mjs';
 import { coursePage, homePage, mountainPage } from '../src/pages.mjs';
 
 const root = new URL('../', import.meta.url);
-const dist = new URL(process.env.OUT_DIR ?? 'dist/', root);
+const dist = new URL((process.env.OUT_DIR ?? 'dist').replace(/\/?$/, '/'), root);
 const read = (path) => fs.readFile(new URL(path, root), 'utf8');
 const json = async (path) => JSON.parse(await read(path));
 const siteUrl = (process.env.SITE_URL ?? '').replace(/\/$/, '');
