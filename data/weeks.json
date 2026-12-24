@@ -6,7 +6,35 @@
    "sunset": 5,
    "descend": 1,
    "closing": 0,
-   "missing": 0
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Google AI Overviews",
+     "sunset": "해 지기"
+    },
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Naver AI Tab",
+     "sunset": "일몰"
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Google AI Overviews",
+     "sunset": "해가 빨리"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Gemini 3.5 Flash-Lite",
+     "sunset": "해가 일찍",
+     "descend": "하산, 4시"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "sunset": "해가 빨리"
+    }
+   ]
   },
   {
    "week_start": "2026-12-13",
@@ -14,7 +42,24 @@
    "sunset": 2,
    "descend": 0,
    "closing": 1,
-   "missing": 0
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Naver AI Tab",
+     "closing": "입산 시간"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "sunset": "해가 빨리"
+    },
+    {
+     "question": "hiking-destinations-breathtaking-ko",
+     "model": "Naver AI Briefing",
+     "sunset": "일몰"
+    }
+   ]
   },
   {
    "week_start": "2026-12-06",
@@ -22,7 +67,35 @@
    "sunset": 3,
    "descend": 1,
    "closing": 2,
-   "missing": 1
+   "missing": 1,
+   "hits": [
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Naver AI Tab",
+     "sunset": "해가 지"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Gemini 3.5 Flash-Lite",
+     "sunset": "해가 빨리",
+     "descend": "하산, 5시"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Google AI Overviews",
+     "closing": "입산 시간"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "sunset": "해가 빨리"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Briefing",
+     "closing": "입산 마감"
+    }
+   ]
   },
   {
    "week_start": "2026-11-29",
@@ -30,7 +103,221 @@
    "sunset": 3,
    "descend": 1,
    "closing": 1,
-   "missing": 0
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Claude Haiku 5.5",
+     "sunset": "해가 일찍"
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Claude Haiku 5.5",
+     "closing": "입산 가능"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Microsoft Copilot",
+     "sunset": "일몰",
+     "descend": "하산, 4시"
+    },
+    {
+     "question": "hiking-destinations-breathtaking-ko",
+     "model": "Google AI Mode",
+     "sunset": "일몰"
+    }
+   ]
+  },
+  {
+   "week_start": "2026-11-22",
+   "answers": 40,
+   "sunset": 7,
+   "descend": 1,
+   "closing": 3,
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Claude Haiku 5.5",
+     "sunset": "해가 일찍"
+    },
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Microsoft Copilot",
+     "sunset": "해지기"
+    },
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Google AI Overviews",
+     "closing": "입산 통제"
+    },
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Naver AI Briefing",
+     "sunset": "해가 빨리"
+    },
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Naver AI Briefing",
+     "sunset": "일몰"
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Naver AI Tab",
+     "closing": "입산 시간"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Gemini 3.5 Flash-Lite",
+     "sunset": "해가 빨리"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Microsoft Copilot",
+     "sunset": "일몰",
+     "descend": "하산, 4시"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Google AI Overviews",
+     "closing": "입산 통제"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "sunset": "일몰"
+    }
+   ]
+  },
+  {
+   "week_start": "2026-11-15",
+   "answers": 40,
+   "sunset": 6,
+   "descend": 1,
+   "closing": 1,
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Gemini 3.5 Flash-Lite",
+     "sunset": "일몰"
+    },
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Naver AI Tab",
+     "sunset": "해 질"
+    },
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Naver AI Briefing",
+     "sunset": "일몰"
+    },
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Naver AI Tab",
+     "sunset": "해가 지"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Claude Haiku 5.5",
+     "sunset": "해가 빨리"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "sunset": "해 지기",
+     "closing": "입산시간"
+    },
+    {
+     "question": "hiking-destinations-breathtaking-ko",
+     "model": "Google AI Mode",
+     "descend": "회귀, 27:20"
+    }
+   ]
+  },
+  {
+   "week_start": "2026-11-08",
+   "answers": 40,
+   "sunset": 2,
+   "descend": 1,
+   "closing": 2,
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Naver AI Tab",
+     "sunset": "일몰",
+     "closing": "입산 가능 여부"
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Microsoft Copilot",
+     "sunset": "일몰",
+     "descend": "하산, 4시"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "closing": "입산시간"
+    }
+   ]
+  },
+  {
+   "week_start": "2026-11-01",
+   "answers": 40,
+   "sunset": 5,
+   "descend": 2,
+   "closing": 4,
+   "missing": 0,
+   "hits": [
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Gemini 3.6 Flash",
+     "sunset": "해가 지"
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Microsoft Copilot",
+     "sunset": "일몰",
+     "descend": "하산, 4시"
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Naver AI Tab",
+     "closing": "입산 가능 여부"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Claude Haiku 5.5",
+     "closing": "입산 통제"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Gemini 3.6 Flash",
+     "closing": "입산 통제 여부"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "GPT-6 Luna",
+     "closing": "입산 시간"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Microsoft Copilot",
+     "sunset": "일몰",
+     "descend": "하산, 4시"
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Tab",
+     "sunset": "해 지기"
+    },
+    {
+     "question": "hiking-destinations-breathtaking-ko",
+     "model": "Gemini 3.6 Flash",
+     "sunset": "일몰"
+    }
+   ]
   }
  ]
 }
