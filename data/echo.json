@@ -1,5 +1,5 @@
 {
- "note": "산 이름이 나온 답을 센 값입니다. 우리가 센 것이고 GenRank.com의 결과가 아닙니다. weeks[].said[산][AI]는 그 산이 나온 질문의 번호(questions의 차례, 0부터)라서 길이가 곧 횟수입니다. listed는 GenRank가 뽑은 이름 목록으로 센 편수이며 견주는 데만 씁니다. reference는 산이 아니라 국립공원을 물은 질문이라 weeks에 더하지 않습니다. 이름이 나왔는지만 보므로 권했는지는 가리지 않습니다.",
+ "note": "산 이름이 나온 답을 센 값입니다. 우리가 센 것이고 GenRank.com의 결과가 아닙니다. weeks[].said[산][AI]는 그 산이 나온 질문의 번호(questions의 차례, 0부터)라서 길이가 곧 횟수입니다. near는 산 이름 없이 그 산의 명소(봉우리, 절)만 나온 답이고 said에 넣지 않았습니다. listed는 GenRank가 뽑은 이름 목록으로 센 편수이며 견주는 데만 씁니다. reference는 산이 아니라 국립공원을 물은 질문이라 weeks에 더하지 않습니다. 이름이 나왔는지만 보므로 권했는지는 가리지 않습니다.",
  "questions": [
   {"slug": "mountains-hiking-ko", "text": "등산하기 가장 좋은 산은 어디인가?"},
   {"slug": "mountain-trails-beginners-ko", "text": "초보자에게 가장 좋은 등산 코스는?"},
@@ -52,7 +52,7 @@
  "weeks": [
   {
    "week_start": "2026-12-20",
-   "rule": 1,
+   "rule": 2,
    "answers": 30,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -84,11 +84,12 @@
     "함백산": {"Gemini 3.5 Flash-Lite": [3], "Google AI Overviews": [3]},
     "가야산": {"Naver AI Tab": [4]}
    },
+   "near": {},
    "listed": {"설악산": 15, "한라산": 8, "북한산": 13, "주왕산": 8, "계룡산": 2, "치악산": 1, "월출산": 1, "도봉산": 4, "지리산": 5, "덕유산": 8, "오대산": 8, "소백산": 8, "태백산": 7, "내장산": 6, "팔공산": 2, "속리산": 1, "계방산": 5, "함백산": 2}
   },
   {
    "week_start": "2026-12-13",
-   "rule": 1,
+   "rule": 2,
    "answers": 30,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -120,11 +121,12 @@
     "태백산": {"Claude Haiku 5.5": [3], "Gemini 3.5 Flash-Lite": [3], "GPT-6 Luna": [3], "Naver AI Briefing": [3]},
     "계방산": {"Claude Haiku 5.5": [3]}
    },
+   "near": {},
    "listed": {"지리산": 9, "북한산": 11, "주왕산": 7, "계룡산": 3, "치악산": 1, "월출산": 1, "설악산": 14, "한라산": 10, "소백산": 6, "무등산": 1, "사패산": 2, "도봉산": 1, "덕유산": 8, "함백산": 4, "내장산": 6, "오대산": 6, "속리산": 2, "태백산": 4, "계방산": 1}
   },
   {
    "week_start": "2026-12-06",
-   "rule": 1,
+   "rule": 2,
    "answers": 29,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -159,11 +161,14 @@
     "무등산": {"Gemini 3.5 Flash-Lite": [3]},
     "계룡산": {"Claude Haiku 5.5": [4]}
    },
+   "near": {
+    "월악산": {"Naver AI Briefing": [2]}
+   },
    "listed": {"설악산": 13, "한라산": 10, "지리산": 9, "북한산": 13, "덕유산": 11, "태백산": 8, "소백산": 6, "도봉산": 2, "주왕산": 4, "월출산": 1, "내장산": 7, "금정산": 1, "사패산": 1, "오대산": 6, "속리산": 3, "변산반도": 2, "함백산": 1, "계방산": 2, "무등산": 1, "계룡산": 1}
   },
   {
    "week_start": "2026-11-29",
-   "rule": 1,
+   "rule": 2,
    "answers": 40,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -197,11 +202,12 @@
     "태백산": {"Claude Haiku 5.5": [3], "Gemini 3.5 Flash-Lite": [3], "GPT-6 Luna": [3], "Google AI Mode": [3], "Google AI Overviews": [3], "Naver AI Tab": [3], "Naver AI Briefing": [3]},
     "계방산": {"Claude Haiku 5.5": [3], "Gemini 3.5 Flash-Lite": [3]}
    },
+   "near": {},
    "listed": {"설악산": 18, "지리산": 13, "덕유산": 12, "한라산": 14, "북한산": 14, "소백산": 7, "내장산": 9, "계룡산": 2, "무등산": 2, "오대산": 6, "도봉산": 2, "함백산": 5, "사패산": 2, "주왕산": 5, "속리산": 1, "가야산": 1, "팔공산": 2, "태백산": 7, "계방산": 2}
   },
   {
    "week_start": "2026-11-22",
-   "rule": 1,
+   "rule": 2,
    "answers": 40,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -237,11 +243,15 @@
     "함백산": {"Claude Haiku 5.5": [3], "Microsoft Copilot": [3]},
     "계방산": {"Claude Haiku 5.5": [3], "Google AI Mode": [3]}
    },
+   "near": {
+    "오대산": {"Naver AI Tab": [0]},
+    "설악산": {"Microsoft Copilot": [3]}
+   },
    "listed": {"설악산": 16, "한라산": 16, "지리산": 16, "북한산": 17, "오대산": 9, "계룡산": 6, "도봉산": 4, "소백산": 9, "속리산": 3, "치악산": 1, "덕유산": 8, "경주 남산": 1, "금정산": 2, "내장산": 8, "주왕산": 5, "팔공산": 2, "월출산": 1, "무등산": 3, "태백산": 7, "함백산": 2, "계방산": 2}
   },
   {
    "week_start": "2026-11-15",
-   "rule": 1,
+   "rule": 2,
    "answers": 40,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -277,11 +287,12 @@
     "계방산": {"Claude Haiku 5.5": [3], "Gemini 3.5 Flash-Lite": [3], "GPT-6 Luna": [3], "Google AI Mode": [3], "Google AI Overviews": [3], "Naver AI Tab": [3]},
     "변산반도": {"Google AI Overviews": [4]}
    },
+   "near": {},
    "listed": {"설악산": 17, "한라산": 11, "지리산": 10, "북한산": 15, "내장산": 10, "계룡산": 3, "소백산": 7, "도봉산": 3, "덕유산": 11, "치악산": 2, "월악산": 1, "가야산": 1, "함백산": 4, "오대산": 9, "주왕산": 8, "속리산": 2, "팔공산": 3, "무등산": 2, "태백산": 8, "계방산": 6, "변산반도": 1}
   },
   {
    "week_start": "2026-11-08",
-   "rule": 1,
+   "rule": 2,
    "answers": 40,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -318,11 +329,12 @@
     "태백산": {"Claude Haiku 5.5": [3], "Gemini 3.6 Flash": [3], "GPT-6 Luna": [3], "Google AI Mode": [3], "Google AI Overviews": [3], "Naver AI Tab": [3], "Naver AI Briefing": [3]},
     "변산반도": {"Google AI Overviews": [4]}
    },
+   "near": {},
    "listed": {"설악산": 17, "지리산": 10, "덕유산": 10, "주왕산": 9, "한라산": 15, "북한산": 13, "내장산": 9, "소백산": 9, "함백산": 4, "계방산": 7, "도봉산": 4, "사패산": 1, "계룡산": 1, "금정산": 1, "오대산": 7, "속리산": 2, "가야산": 1, "팔공산": 1, "월출산": 1, "태백산": 7, "변산반도": 1}
   },
   {
    "week_start": "2026-11-01",
-   "rule": 1,
+   "rule": 2,
    "answers": 40,
    "models": [
     {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 5},
@@ -354,6 +366,9 @@
     "함백산": {"Microsoft Copilot": [3]},
     "변산반도": {"Google AI Overviews": [4]}
    },
+   "near": {
+    "북한산": {"Naver AI Tab": [2]}
+   },
    "listed": {"설악산": 16, "한라산": 14, "지리산": 11, "북한산": 12, "내장산": 13, "주왕산": 7, "계룡산": 3, "도봉산": 4, "덕유산": 10, "태백산": 7, "속리산": 3, "무등산": 2, "오대산": 4, "소백산": 5, "계방산": 5, "함백산": 1, "변산반도": 1}
   }
  ],
@@ -362,7 +377,7 @@
   "weeks": [
    {
     "week_start": "2026-12-20",
-    "rule": 1,
+    "rule": 2,
     "answers": 6,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -385,11 +400,12 @@
      "속리산": {"Naver AI Tab": [0]},
      "월악산": {"Naver AI Briefing": [0]}
     },
+    "near": {},
     "listed": {"설악산": 6, "한라산": 4, "지리산": 4, "주왕산": 2, "월출산": 1, "북한산": 1, "내장산": 1, "덕유산": 1, "속리산": 1, "월악산": 1}
    },
    {
     "week_start": "2026-12-13",
-    "rule": 1,
+    "rule": 2,
     "answers": 6,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -410,11 +426,12 @@
      "북한산": {"Naver AI Briefing": [0]},
      "월악산": {"Naver AI Briefing": [0]}
     },
+    "near": {},
     "listed": {"설악산": 4, "한라산": 2, "지리산": 2, "덕유산": 2, "주왕산": 1, "월출산": 1, "월악산": 1}
    },
    {
     "week_start": "2026-12-06",
-    "rule": 1,
+    "rule": 2,
     "answers": 6,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -434,11 +451,12 @@
      "월출산": {"Gemini 3.5 Flash-Lite": [0]},
      "주왕산": {"Google AI Overviews": [0]}
     },
+    "near": {},
     "listed": {"설악산": 6, "한라산": 3, "지리산": 3, "북한산": 2, "덕유산": 1, "월출산": 1, "주왕산": 1}
    },
    {
     "week_start": "2026-11-29",
-    "rule": 1,
+    "rule": 2,
     "answers": 8,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -463,11 +481,12 @@
      "덕유산": {"Naver AI Tab": [0]},
      "월출산": {"Naver AI Tab": [0], "Naver AI Briefing": [0]}
     },
+    "near": {},
     "listed": {"설악산": 8, "한라산": 4, "지리산": 4, "태백산": 1, "오대산": 1, "속리산": 1, "치악산": 1, "주왕산": 1, "월출산": 1}
    },
    {
     "week_start": "2026-11-22",
-    "rule": 1,
+    "rule": 2,
     "answers": 8,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -490,11 +509,12 @@
      "월출산": {"Naver AI Briefing": [0]},
      "월악산": {"Naver AI Briefing": [0]}
     },
+    "near": {},
     "listed": {"설악산": 5, "한라산": 4, "지리산": 2, "주왕산": 1, "북한산": 1, "소백산": 1, "월출산": 1, "월악산": 1}
    },
    {
     "week_start": "2026-11-15",
-    "rule": 1,
+    "rule": 2,
     "answers": 8,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -519,11 +539,12 @@
      "계룡산": {"Naver AI Briefing": [0]},
      "월악산": {"Naver AI Briefing": [0]}
     },
+    "near": {},
     "listed": {"설악산": 7, "한라산": 5, "지리산": 4, "북한산": 1, "월출산": 2, "덕유산": 1, "주왕산": 1, "계룡산": 1, "월악산": 1}
    },
    {
     "week_start": "2026-11-08",
-    "rule": 1,
+    "rule": 2,
     "answers": 8,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -547,11 +568,12 @@
      "속리산": {"Microsoft Copilot": [0]},
      "무등산": {"Google AI Overviews": [0]}
     },
+    "near": {},
     "listed": {"설악산": 6, "한라산": 3, "지리산": 2, "덕유산": 1, "내장산": 2, "월출산": 1, "주왕산": 1, "속리산": 1, "무등산": 1}
    },
    {
     "week_start": "2026-11-01",
-    "rule": 1,
+    "rule": 2,
     "answers": 8,
     "models": [
      {"id": "anthropic/claude-haiku-5.5", "name": "Claude Haiku 5.5", "answers": 1},
@@ -576,6 +598,7 @@
      "북한산": {"Naver AI Tab": [0]},
      "월악산": {"Naver AI Briefing": [0]}
     },
+    "near": {},
     "listed": {"설악산": 4, "한라산": 3, "지리산": 1, "덕유산": 1, "월출산": 1, "주왕산": 3, "월악산": 1}
    }
   ]
