@@ -1,0 +1,36 @@
+{
+ "weeks": [
+  {
+   "week_start": "2026-12-20",
+   "answers": 30,
+   "sunset": 5,
+   "descend": 1,
+   "closing": 0,
+   "missing": 0
+  },
+  {
+   "week_start": "2026-12-13",
+   "answers": 30,
+   "sunset": 2,
+   "descend": 0,
+   "closing": 1,
+   "missing": 0
+  },
+  {
+   "week_start": "2026-12-06",
+   "answers": 29,
+   "sunset": 3,
+   "descend": 1,
+   "closing": 2,
+   "missing": 1
+  },
+  {
+   "week_start": "2026-11-29",
+   "answers": 40,
+   "sunset": 3,
+   "descend": 1,
+   "closing": 1,
+   "missing": 0
+  }
+ ]
+}

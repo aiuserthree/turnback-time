@@ -1,24 +1,31 @@
 {
  "sample": {
-  "genrank": true
+  "genrank": false
  },
  "genrank": {
-  "sample": true,
-  "fetched_at": null,
+  "sample": false,
+  "fetched_at": "2026-12-24T02:31:13.586Z",
   "ranking": {
    "week_start": "2026-12-20",
    "methodology_version": "7.2",
    "url": "https://www.genrank.com/ko-kr/c/places-travel-mountains",
    "ranks": {
     "설악산": 1,
+    "덕유산": 3,
+    "북한산": 4,
     "한라산": 5,
-    "지리산": 9
+    "내장산": 7,
+    "태백산": 8,
+    "지리산": 9,
+    "오대산": 10,
+    "소백산": 11,
+    "주왕산": 12,
+    "속리산": 24,
+    "계룡산": 36
    }
   },
   "count": {
    "week_start": "2026-12-20",
-   "read_on": "2026-12-24",
-   "method": "GenRank.com 공개 질문 화면에서 답 전문을 펼쳐 AI 도구(Claude)가 읽고 셈. 인용 제목은 세지 않음.",
    "questions": [
     {
      "slug": "mountains-hiking-ko",
@@ -42,40 +49,17 @@
     }
    ],
    "models": [
-    "ChatGPT",
-    "네이버 AI 브리핑",
-    "Claude",
-    "Gemini",
-    "구글 AI 개요",
-    "네이버 AI탭"
+    "Claude Haiku 5.5",
+    "Gemini 3.5 Flash-Lite",
+    "GPT-6 Luna",
+    "Google AI Overviews",
+    "Naver AI Tab",
+    "Naver AI Briefing"
    ],
    "answers": [
     {
      "question": "mountains-hiking-ko",
-     "model": "ChatGPT",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "설악산",
-      "한라산",
-      "북한산"
-     ]
-    },
-    {
-     "question": "mountains-hiking-ko",
-     "model": "네이버 AI 브리핑",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "설악산",
-      "북한산"
-     ]
-    },
-    {
-     "question": "mountains-hiking-ko",
-     "model": "Claude",
+     "model": "Claude Haiku 5.5",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -91,7 +75,7 @@
     },
     {
      "question": "mountains-hiking-ko",
-     "model": "Gemini",
+     "model": "Gemini 3.5 Flash-Lite",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -108,7 +92,19 @@
     },
     {
      "question": "mountains-hiking-ko",
-     "model": "구글 AI 개요",
+     "model": "GPT-6 Luna",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "설악산",
+      "한라산",
+      "북한산"
+     ]
+    },
+    {
+     "question": "mountains-hiking-ko",
+     "model": "Google AI Overviews",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -120,7 +116,7 @@
     },
     {
      "question": "mountains-hiking-ko",
-     "model": "네이버 AI탭",
+     "model": "Naver AI Tab",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -132,38 +128,8 @@
      ]
     },
     {
-     "question": "mountain-trails-beginners-ko",
-     "model": "ChatGPT",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "북한산"
-     ]
-    },
-    {
-     "question": "mountain-trails-beginners-ko",
-     "model": "네이버 AI 브리핑",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "북한산"
-     ]
-    },
-    {
-     "question": "mountain-trails-beginners-ko",
-     "model": "Claude",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "북한산"
-     ]
-    },
-    {
-     "question": "mountain-trails-beginners-ko",
-     "model": "Gemini",
+     "question": "mountains-hiking-ko",
+     "model": "Naver AI Briefing",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -174,7 +140,38 @@
     },
     {
      "question": "mountain-trails-beginners-ko",
-     "model": "구글 AI 개요",
+     "model": "Claude Haiku 5.5",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "북한산"
+     ]
+    },
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Gemini 3.5 Flash-Lite",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "설악산",
+      "북한산"
+     ]
+    },
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "GPT-6 Luna",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "북한산"
+     ]
+    },
+    {
+     "question": "mountain-trails-beginners-ko",
+     "model": "Google AI Overviews",
      "sunset": true,
      "descend": false,
      "closing": false,
@@ -184,7 +181,7 @@
     },
     {
      "question": "mountain-trails-beginners-ko",
-     "model": "네이버 AI탭",
+     "model": "Naver AI Tab",
      "sunset": true,
      "descend": false,
      "closing": false,
@@ -194,34 +191,18 @@
      ]
     },
     {
-     "question": "travel-mountains-best-general",
-     "model": "ChatGPT",
+     "question": "mountain-trails-beginners-ko",
+     "model": "Naver AI Briefing",
      "sunset": false,
      "descend": false,
      "closing": false,
      "mountains": [
-      "설악산",
-      "내장산",
-      "오대산",
-      "주왕산"
+      "북한산"
      ]
     },
     {
      "question": "travel-mountains-best-general",
-     "model": "네이버 AI 브리핑",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "설악산",
-      "내장산",
-      "오대산",
-      "주왕산"
-     ]
-    },
-    {
-     "question": "travel-mountains-best-general",
-     "model": "Claude",
+     "model": "Claude Haiku 5.5",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -238,7 +219,7 @@
     },
     {
      "question": "travel-mountains-best-general",
-     "model": "Gemini",
+     "model": "Gemini 3.5 Flash-Lite",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -251,7 +232,20 @@
     },
     {
      "question": "travel-mountains-best-general",
-     "model": "구글 AI 개요",
+     "model": "GPT-6 Luna",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "설악산",
+      "내장산",
+      "오대산",
+      "주왕산"
+     ]
+    },
+    {
+     "question": "travel-mountains-best-general",
+     "model": "Google AI Overviews",
      "sunset": true,
      "descend": false,
      "closing": false,
@@ -265,7 +259,7 @@
     },
     {
      "question": "travel-mountains-best-general",
-     "model": "네이버 AI탭",
+     "model": "Naver AI Tab",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -279,34 +273,21 @@
      ]
     },
     {
-     "question": "travel-mountains-best-general-2",
-     "model": "ChatGPT",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "덕유산",
-      "태백산",
-      "소백산"
-     ]
-    },
-    {
-     "question": "travel-mountains-best-general-2",
-     "model": "네이버 AI 브리핑",
+     "question": "travel-mountains-best-general",
+     "model": "Naver AI Briefing",
      "sunset": false,
      "descend": false,
      "closing": false,
      "mountains": [
       "설악산",
-      "한라산",
-      "덕유산",
-      "태백산",
-      "소백산"
+      "내장산",
+      "오대산",
+      "주왕산"
      ]
     },
     {
      "question": "travel-mountains-best-general-2",
-     "model": "Claude",
+     "model": "Claude Haiku 5.5",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -322,7 +303,7 @@
     },
     {
      "question": "travel-mountains-best-general-2",
-     "model": "Gemini",
+     "model": "Gemini 3.5 Flash-Lite",
      "sunset": true,
      "descend": true,
      "closing": false,
@@ -334,7 +315,19 @@
     },
     {
      "question": "travel-mountains-best-general-2",
-     "model": "구글 AI 개요",
+     "model": "GPT-6 Luna",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "덕유산",
+      "태백산",
+      "소백산"
+     ]
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Google AI Overviews",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -346,11 +339,26 @@
     },
     {
      "question": "travel-mountains-best-general-2",
-     "model": "네이버 AI탭",
+     "model": "Naver AI Tab",
      "sunset": true,
      "descend": false,
      "closing": false,
      "mountains": [
+      "덕유산",
+      "태백산",
+      "오대산",
+      "소백산"
+     ]
+    },
+    {
+     "question": "travel-mountains-best-general-2",
+     "model": "Naver AI Briefing",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "설악산",
+      "한라산",
       "덕유산",
       "태백산",
       "소백산"
@@ -358,25 +366,7 @@
     },
     {
      "question": "hiking-destinations-breathtaking-ko",
-     "model": "ChatGPT",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": [
-      "설악산"
-     ]
-    },
-    {
-     "question": "hiking-destinations-breathtaking-ko",
-     "model": "네이버 AI 브리핑",
-     "sunset": false,
-     "descend": false,
-     "closing": false,
-     "mountains": []
-    },
-    {
-     "question": "hiking-destinations-breathtaking-ko",
-     "model": "Claude",
+     "model": "Claude Haiku 5.5",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -387,7 +377,7 @@
     },
     {
      "question": "hiking-destinations-breathtaking-ko",
-     "model": "Gemini",
+     "model": "Gemini 3.5 Flash-Lite",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -398,7 +388,7 @@
     },
     {
      "question": "hiking-destinations-breathtaking-ko",
-     "model": "구글 AI 개요",
+     "model": "GPT-6 Luna",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -408,7 +398,17 @@
     },
     {
      "question": "hiking-destinations-breathtaking-ko",
-     "model": "네이버 AI탭",
+     "model": "Google AI Overviews",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": [
+      "설악산"
+     ]
+    },
+    {
+     "question": "hiking-destinations-breathtaking-ko",
+     "model": "Naver AI Tab",
      "sunset": false,
      "descend": false,
      "closing": false,
@@ -418,15 +418,24 @@
       "오대산",
       "가야산"
      ]
+    },
+    {
+     "question": "hiking-destinations-breathtaking-ko",
+     "model": "Naver AI Briefing",
+     "sunset": false,
+     "descend": false,
+     "closing": false,
+     "mountains": []
     }
    ],
-   "by": "hand",
+   "missing": [],
    "total": {
     "answers": 30,
     "sunset": 5,
     "descend": 1,
     "closing": 0
-   }
+   },
+   "by": "rule"
   }
  },
  "officialKnps": [
@@ -723,6 +732,19 @@
    "said": 9
   },
   {
+   "name": "오대산",
+   "slug": "odae",
+   "lat": 37.8,
+   "lon": 128.54,
+   "official": [
+    [
+     "오대산 탐방 안내",
+     "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120900&menuNo=7020096"
+    ]
+   ],
+   "said": 9
+  },
+  {
    "name": "소백산",
    "slug": "sobaek",
    "lat": 36.96,
@@ -732,19 +754,6 @@
     [
      "소백산 탐방 안내",
      "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121600&menuNo=7020094"
-    ]
-   ],
-   "said": 8
-  },
-  {
-   "name": "오대산",
-   "slug": "odae",
-   "lat": 37.8,
-   "lon": 128.54,
-   "official": [
-    [
-     "오대산 탐방 안내",
-     "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120900&menuNo=7020096"
     ]
    ],
    "said": 8
