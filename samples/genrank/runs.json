@@ -1,6 +1,0 @@
-{ "_note": "예시. GenRank API v2 문서의 형식에 맞춰 지었습니다.",
-  "meta": { "language": "ko" },
-  "runs": [
-    { "id": "example-run-2", "week_start": "2026-12-20", "scope": "full", "language": "ko", "trigger_type": "schedule", "status": "completed", "questions_total": 5, "questions_completed": 5, "started_at": "2026-12-20T00:00:00+09:00", "completed_at": "2026-12-20T09:00:00+09:00", "routes": [] },
-    { "id": "example-run-1", "week_start": "2026-12-13", "scope": "full", "language": "ko", "trigger_type": "schedule", "status": "completed", "questions_total": 5, "questions_completed": 5, "started_at": "2026-12-13T00:00:00+09:00", "completed_at": "2026-12-13T09:00:00+09:00", "routes": [] }
-  ] }

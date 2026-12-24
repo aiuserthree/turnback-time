@@ -16,7 +16,7 @@
   {"name": "치악산", "slug": "chiak", "lat": 37.37, "lon": 128.05, "main": "guryong", "official": [["치악산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121300&menuNo=7020101"]]},
   {"name": "가야산", "slug": "gaya", "lat": 35.82, "lon": 128.12, "main": "baegundong", "official": [["가야산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=120700&menuNo=7020084"]]},
   {"name": "월출산", "slug": "wolchul", "lat": 34.77, "lon": 126.7, "main": "cheonhwang", "official": [["월출산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121700&menuNo=7020098"]]},
-  {"name": "월악산", "slug": "worak", "lat": 36.89, "lon": 128.1, "main": "dongchang", "official": [["월악산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121400&menuNo=7020097"]]},
+  {"name": "월악산", "slug": "worak", "lat": 36.89, "lon": 128.1, "main": "dongchang", "note": "월악산국립공원에는 금수산, 도락산, 제비봉처럼 다른 봉우리로 가는 길도 있습니다. 영봉으로 가는 것은 23개 가운데 4개입니다.", "official": [["월악산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121400&menuNo=7020097"]]},
   {"name": "무등산", "slug": "mudeung", "lat": 35.13, "lon": 127.0, "main": "seoseokdae", "official": [["무등산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=122000&menuNo=7020090"]]},
   {"name": "팔공산", "slug": "palgong", "lat": 36.02, "lon": 128.69, "main": "sutaegol", "official": [["팔공산 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=122400&menuNo=7020102"]]},
   {"name": "변산반도", "slug": "byeonsan", "lat": 35.65, "lon": 126.58, "main": "jikso", "official": [["변산반도 탐방 안내", "https://www.knps.or.kr/front/portal/visit/visitCourseMain.do?parkId=121800&menuNo=7020091"]]}
