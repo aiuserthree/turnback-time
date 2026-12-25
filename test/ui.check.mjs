@@ -165,7 +165,7 @@ jobs.push(async () => { // 움직이는 채로 처음부터 끝까지, 자판만
   ok((await page.textContent('#call')).includes(quiet.name), '덜 불린 산을 이어 부르게 함');
   await page.keyboard.press('Enter'); await state('asking'); await state('quiet');
   ok(await page.locator('#picture .w.on').count() === (quiet.total ? 1 : 0), '돌아온 메아리의 수');
-  await page.waitForSelector('#stage[data-road]'); ok(await page.evaluate(() => document.activeElement.id) === 'see', '길이 이어지면 초점이 두 길 견주기로'); ok((await page.textContent('#say')).includes(quiet.name), '길도 낭독');
+  await page.waitForSelector('#stage[data-road]'); ok(await page.evaluate(() => ![...document.querySelectorAll('.shout')].some((e) => Number(getComputedStyle(e).opacity) > 0)), '길이 펼쳐질 때 외침이 다시 나오지 않음'); ok(await page.evaluate(() => document.activeElement.id) === 'see', '길이 이어지면 초점이 두 길 견주기로'); ok((await page.textContent('#say')).includes(quiet.name), '길도 낭독');
   await page.keyboard.press('Enter'); await page.waitForTimeout(50); ok(await page.evaluate(() => document.activeElement.id) === 'route', '초점이 길로');
   await close('자판');
 });

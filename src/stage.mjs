@@ -81,6 +81,7 @@ export function startStage(data, { here = '', chosen = () => {}, heard = () => (
       const was = picture.cloneNode(true);
       was.removeAttribute('id');
       was.classList.add('was');
+      was.querySelector('.shout')?.remove(); // 베낀 그림에서 외침이 다시 나오지 않게 합니다.
       was.addEventListener('animationend', (e) => { if (e.target === was) was.remove(); });
       picture.after(was);
     }
