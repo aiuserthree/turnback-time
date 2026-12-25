@@ -91,6 +91,13 @@ const measure = () => {
     const above = ['lead', 'name', 'line', 'news'].map((id) => document.getElementById(id)).filter((e) => e && seen(e) && e.textContent.trim());
     above.forEach((e, i) => { const up = text(above[i - 1] ?? e); if (i && hit({ ...up, bottom: up.bottom - 5 }, text(e))) pile.push(`하늘 글 ${above[i - 1].id} / ${e.id}`); });
   }
+  // 두 길: 편수는 같은 높이에(나란히 놓일 때), 능선 글자는 본문 시작선에
+  const [was, now] = ['was', 'is'].map((id) => document.getElementById(id));
+  if (was) {
+    const [a, b] = [was, now].map((e) => e.querySelector('.count b').getBoundingClientRect());
+    if (innerWidth >= 700 && Math.abs(a.top - b.top) > 1) pile.push(`두 편수의 높이 ${Math.round(a.top - b.top)}`);
+    for (const e of [was, now]) { const list = [...e.querySelectorAll('.e')].map((x) => x.getBoundingClientRect()); const r = e.getBoundingClientRect(); if (list.length && (Math.abs(Math.min(...list.map((x) => x.left)) - r.left) > 3 || Math.max(...list.map((x) => x.right)) > r.right + 1)) pile.push(`능선 글자의 시작선 ${Math.min(...list.map((x) => x.left)) - r.left}`); if (list.some((x) => x.top < e.querySelector('.count').getBoundingClientRect().bottom)) pile.push('능선 글자와 편수'); }
+  }
   const mark = document.getElementById('mark');
   if (mark && !mark.hidden && mark.getBoundingClientRect().top - 18 < document.getElementById('time').getBoundingClientRect().bottom) pile.push('마감 표시와 시각 칸');
   return { scroll: Math.max(0, document.documentElement.scrollWidth - innerWidth), font: Math.min(...sizes), wide, tall: Math.min(...tall), pile: [...new Set(pile)], bad: /NaN|undefined|null|Infinity/.test(document.body.innerText) };
@@ -158,8 +165,8 @@ jobs.push(async () => { // 움직이는 채로 처음부터 끝까지, 자판만
   ok((await page.textContent('#call')).includes(quiet.name), '덜 불린 산을 이어 부르게 함');
   await page.keyboard.press('Enter'); await state('asking'); await state('quiet');
   ok(await page.locator('#picture .w.on').count() === (quiet.total ? 1 : 0), '돌아온 메아리의 수');
-  await page.waitForSelector('#stage[data-road]'); ok(await page.evaluate(() => document.activeElement.id) === 'send', '길이 이어지면 초점이 보내기로'); ok((await page.textContent('#say')).includes(quiet.name), '길도 낭독');
-  await page.keyboard.press('Tab'); await page.keyboard.press('Enter'); await page.waitForTimeout(50); ok(await page.evaluate(() => document.activeElement.id) === 'route', '초점이 길로');
+  await page.waitForSelector('#stage[data-road]'); ok(await page.evaluate(() => document.activeElement.id) === 'see', '길이 이어지면 초점이 두 길 견주기로'); ok((await page.textContent('#say')).includes(quiet.name), '길도 낭독');
+  await page.keyboard.press('Enter'); await page.waitForTimeout(50); ok(await page.evaluate(() => document.activeElement.id) === 'route', '초점이 길로');
   await close('자판');
 });
 jobs.push(async () => { // 길 조합 모두

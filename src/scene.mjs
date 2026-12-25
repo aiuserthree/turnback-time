@@ -54,17 +54,19 @@ function stand(text, x, size, ys, W, attrs, cls = 'w') {
 
 // 두 산을 같은 자로 견주는 그림. 이름 하나가 답 열 편이고, 크기는 산이 달라도 같습니다.
 // 가까운 능선부터 채우고, 남는 몫은 가장 먼 능선에 작게 섭니다.
-const WALL = { W: 390, size: 40, step: 46, gap: 0.3 };
-const perRow = (name) => Math.max(1, Math.floor((WALL.W - 24 + WALL.size * WALL.gap) / ((name.length * EM + WALL.gap) * WALL.size)));
+// 글자는 본문 폭(W) 안에 서고, 능선만 양옆으로 bleed만큼 더 그려 화면 끝까지 닿습니다.
+const WALL = { W: 351, bleed: 48, size: 38, step: 46, gap: 0.3 };
+const perRow = (name) => Math.max(1, Math.floor((WALL.W + WALL.size * WALL.gap) / ((name.length * EM + WALL.gap) * WALL.size)));
 export const wallRows = (name, shares) => Math.ceil(shares.length / perRow(name));
 export function wall(name, shares, rows) {
-  const { W, size, step, gap } = WALL;
+  const { size, step, gap, bleed } = WALL;
+  const W = WALL.W + bleed * 2;
   const H = 46 + rows * step;
   const per = perRow(name);
-  return `<svg class="wall" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${Array.from({ length: rows }, (_, i) => rows - 1 - i).map((r) => {
+  return `<svg class="wall" viewBox="${bleed} 0 ${WALL.W} ${H}" style="--rows:${rows}" aria-hidden="true">${Array.from({ length: rows }, (_, i) => rows - 1 - i).map((r) => {
     const base = H - 20 - r * step;
     const ys = [...HEIGHTS[r % 6]].map((h) => base - ((Number(h) - 4) / 9) * 16);
-    let x = 12;
+    let x = bleed;
     return `<path class="ridge r${Math.min(5, r + 1)}" d="${shape(ys, { W, H })}"/>${shares.slice(r * per, (r + 1) * per).map((share) => {
       const em = Math.max(13, size * Math.sqrt(share));
       const word = stand(name, x, em, ys, W, '', em < 16 ? 'e least' : 'e');

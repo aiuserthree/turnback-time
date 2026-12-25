@@ -142,7 +142,7 @@ function swap(data, usual, quiet) {
   for (const [html, m] of [[r.was, old], [r.is, now]]) {
     assert.ok(plain(html).includes(`${m.total} 편 ${iga(m.name)} 나온 AI 답`));
     assert.equal(echoSum(html).length, Math.ceil(m.total / 10), `${m.name} 이름의 수`);
-    if (m.total >= 10) assert.equal(Math.max(...echoSum(html)), 40, '두 쪽의 자가 같음');
+    if (m.total >= 10) assert.equal(Math.max(...echoSum(html)), 38, '두 쪽의 자가 같음');
   }
   const same = a.loop === b.loop && a.km === b.km && a.minutes === b.minutes;
   const text = plain(`${r.hinge} ${r.found} ${r.message}`);

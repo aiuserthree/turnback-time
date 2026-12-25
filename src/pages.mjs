@@ -81,7 +81,7 @@ function stageHtml(data, m, { root, here }) {
   <div id="ground">
     <div id="found" hidden>
       <div id="found-text"></div>
-      <div class="acts"><button id="send" type="button">이 길 보내기</button><a id="see" href="#route">${here ? '이 길 자세히' : '두 길 견주기'}</a></div>
+      <div class="acts"><a id="see" href="#route">${here ? '이 길 자세히' : '두 길 견주기'}</a><button id="send" type="button">이 길 보내기</button></div>
     </div>
     <button id="call" type="button">불러 보기</button>
     <p id="unit"></p>
@@ -217,8 +217,9 @@ function weeklyHtml(data, m) {
   const step = 320 / rates.length;
   const top = Math.max(...rates, 0.1);
   const at = (i) => [step * (i + 0.5), 92 - (rates[i] / top) * 62];
+  const y0 = Math.max(0, Math.floor(Math.min(...rates.map((_, i) => at(i)[1])) - 23)); // 편수가 적은 산은 봉우리가 낮아, 그 위의 빈 하늘을 잘라 냅니다.
   const points = rates.map((_, i) => at(i).map((n) => n.toFixed(1)).join(' ')).join('L');
-  return `<figure id="weekly"><figcaption>${m.name}, 주마다 부른 답</figcaption><svg viewBox="0 0 320 116" role="img" aria-label="${data.weeks.map((w, i) => `${shortDay(w.start)} 주 ${w.answers}편 중 ${m.weekly[i]}편`).join(', ')}"><path d="M0 92L${points}L320 92Z"/>${rates.map((_, i) => `<text x="${at(i)[0]}" y="${(at(i)[1] - 7).toFixed(1)}">${m.weekly[i]}</text>`).join('')}<text class="day" x="0" y="111">${shortDay(data.weeks[0].start)} 주</text><text class="day end" x="320" y="111">${shortDay(data.weeks.at(-1).start)} 주</text></svg><p class="from">주마다 답 수가 ${Math.min(...data.weeks.map((w) => w.answers))}편에서 ${Math.max(...data.weeks.map((w) => w.answers))}편까지 달라, 높이는 그 주의 답 가운데 몇 편인지로 그렸습니다. 숫자는 편수입니다. ${out(m.page, '출처: GenRank.com')}</p></figure>`;
+  return `<figure id="weekly"><figcaption>${m.name}, 주마다 부른 답</figcaption><svg viewBox="0 ${y0} 320 ${116 - y0}" role="img" aria-label="${data.weeks.map((w, i) => `${shortDay(w.start)} 주 ${w.answers}편 중 ${m.weekly[i]}편`).join(', ')}"><path d="M0 92L${points}L320 92Z"/>${rates.map((_, i) => `<text x="${at(i)[0]}" y="${(at(i)[1] - 7).toFixed(1)}">${m.weekly[i]}</text>`).join('')}<text class="day" x="0" y="111">${shortDay(data.weeks[0].start)} 주</text><text class="day end" x="320" y="111">${shortDay(data.weeks.at(-1).start)} 주</text></svg><p class="from">주마다 답 수가 ${Math.min(...data.weeks.map((w) => w.answers))}편에서 ${Math.max(...data.weeks.map((w) => w.answers))}편까지 달라, 높이는 그 주의 답 가운데 몇 편인지로 그렸습니다. 숫자는 편수입니다. ${out(m.page, '출처: GenRank.com')}</p></figure>`;
 }
 
 export function mountainPage(ctx, m) {

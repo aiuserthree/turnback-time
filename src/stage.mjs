@@ -192,7 +192,7 @@ export function startStage(data, { here = '', chosen = () => {}, heard = () => (
     draw();
     putWords();
     lightAll();
-    if (held) $('send').focus({ preventScroll: true });
+    if (held) $('see').focus({ preventScroll: true });
   }
 
   function skip() {

@@ -82,7 +82,7 @@ header,#sky,#ground{transition:opacity .5s}
 @media (max-width:899px) and (min-height:800px){#found .duel{margin-top:8px}#found .duel b{font-size:44px}}
 #found .acts{gap:10px;margin-top:14px;flex-wrap:nowrap}
 #send,#see{flex:1;display:grid;place-items:center;min-height:54px;padding:6px 10px;border:1px solid var(--mint);background:var(--mint);color:var(--ink);font-size:18px;font-weight:800;letter-spacing:-.03em;text-decoration:none;cursor:pointer}
-#see{background:transparent;color:var(--mint)}
+#send{background:transparent;color:var(--mint)}
 .more{display:flex;align-items:center;gap:8px 14px;min-height:48px;margin-top:6px;font-size:15px;max-width:440px}
 .more label{white-space:nowrap;margin-right:-6px}
 #mic{margin-left:auto}
@@ -121,7 +121,7 @@ label,legend{font-size:15px;font-weight:700;padding:0}
 .seg label:has(:focus-visible){outline:3px solid var(--char);outline-offset:3px;z-index:1}
 /* 맞바꾸기. 밝은 쪽이 늘 가던 길, 어두운 쪽이 덜 불린 길입니다. 글자의 크기는 두 쪽이 같은 자입니다. */
 #swap{display:grid;margin:28px calc(var(--pad)*-1) 0}
-.half{--r5:#c9d1cd;--r4:#b7c1b6;--r3:#a6b2a1;--r2:#95a190;--r1:#84907f;padding:0 var(--pad);display:flex;flex-direction:column}
+.half{--r5:#c9d1cd;--r4:#b7c1b6;--r3:#a6b2a1;--r2:#95a190;--r1:#84907f;padding:0 var(--pad);display:flex;flex-direction:column;overflow:hidden}
 .half>div:last-child{display:flex;flex-direction:column;flex:1}
 .half.new{background:#2f362b;color:var(--mint);--r5:#2a3127;--r4:#272d23;--r3:#232920;--r2:#20261d;--r1:#1a2017;padding-top:26px}
 .half.new :focus-visible{outline-color:var(--mint)}
@@ -132,8 +132,9 @@ label,legend{font-size:15px;font-weight:700;padding:0}
 .count b{font:700 84px/1 var(--digits);margin-right:4px;letter-spacing:-.01em}
 .count a>span:not(.sr){margin-left:12px;font-size:15px;font-weight:400;text-decoration:underline;text-underline-offset:3px}
 a[href*="genrank.com/ko-kr/c/"],a[href*="genrank.com/ko-kr/e/"],a[href*="/actions/"]{white-space:nowrap}
-.wall{display:block;width:calc(100% + var(--pad)*2);margin:auto calc(var(--pad)*-1) 0;font-family:var(--text);font-weight:800;letter-spacing:-.03em}
-.half.new .wall{height:150px}
+.wall{display:block;width:100%;height:auto;margin-top:auto;overflow:visible;font-family:var(--text);font-weight:800;letter-spacing:-.03em}
+@media (max-width:699px){.half.new .wall{margin-top:calc((var(--rows) - 3)*-13.1%)}.half.new .r4,.half.new .r5{display:none}}
+@media (max-width:389px),(min-width:700px) and (max-width:899px){.wall .least{transform-box:fill-box;transform-origin:0 100%;transform:scale(1.25)}}
 .wall .e{fill:var(--ink)}.half.new .e{fill:var(--mint)}
 #hinge{background:var(--mint);color:var(--ink);padding:20px var(--pad) 22px;font-size:15px}
 #hinge .same{font-size:clamp(23px,6.6vw,38px);font-weight:800;line-height:1.25;letter-spacing:-.045em;margin-bottom:6px}
@@ -203,11 +204,11 @@ summary::after{content:"";position:absolute;right:8px;top:18px;width:8px;height:
 details h3{font-size:16px;margin-top:14px}details>.dots{padding-bottom:18px}details p:last-child{padding-bottom:18px}
 
 /* 산 화면 */
-#weekly figcaption{font-weight:700;font-size:15px;margin-top:20px}
+#weekly figcaption{font-weight:700;font-size:15px}
 #weekly svg{display:block;width:100%;max-width:640px;margin-top:8px}
 #weekly path{fill:var(--sage)}
 #weekly text{font:700 17px var(--digits);text-anchor:middle;fill:var(--char)}
-#weekly .day{font:400 13px var(--text);text-anchor:start}#weekly .end{text-anchor:end}
+#weekly .day{font:400 13px var(--text);text-anchor:start}#weekly .end{text-anchor:end}@media (min-width:1200px){#weekly text{font-size:14px}#weekly .day{font-size:9.5px}}
 .roads,.months{border-collapse:collapse;width:100%}
 .roads caption,.months caption{text-align:left;font-size:15px;font-weight:700;padding-bottom:10px}
 .roads th,.roads td,.months th,.months td{border-top:1px solid var(--char);padding:9px 0;text-align:left;font-weight:400;line-height:1.4}
@@ -268,11 +269,13 @@ input[type=range]::-moz-range-thumb{width:28px;height:28px;background:var(--mint
 footer p+p{margin-top:6px}
 footer{padding:24px var(--pad) 40px;border-top:1px solid var(--char);font-size:14px}
 
-@media (max-width:359px){#peaks li>a:first-child{font-size:calc(18px + var(--s)*30px)}#steps li{grid-template-columns:80px 1fr}.seg label{font-size:15px}.roads td{font-size:22px}.more label{display:none}.more{gap:8px 10px}.wall .least{font-size:16.5px}#safe b{font-size:29px}#send,#see{font-size:16px}}
+@media (max-width:359px){#peaks li>a:first-child{font-size:calc(18px + var(--s)*30px)}#steps li{grid-template-columns:80px 1fr}.seg label{font-size:15px}.roads td{font-size:22px}.more label{display:none}.more{gap:8px 10px}#safe b{font-size:29px}#send,#see{font-size:16px}}
 @media (max-width:899px) and (max-height:760px){#name{font-size:clamp(80px,27vw,170px)}#name.sum-up{font-size:80px}#name.sum-up,#name.none{margin-top:2px}#sky{padding-top:0}[data-state=idle] #name{margin-top:18px}#news{margin-top:0}}
 @media (min-width:700px){
  #swap{grid-template-columns:1fr 1fr}#hinge{grid-row:2;grid-column:1/-1}
- .half{padding-top:26px}.half.new .wall{height:auto}
+ .half{padding-top:26px}
+ /* 두 쪽의 편수가 같은 높이에 서도록, 남는 자리는 걷는 거리 위에 둡니다. */
+ .old .len,.half.new h3{margin-top:auto}.old .len{padding-top:20px}.half.new h3{padding-top:20px}.wall{margin-top:26px}
 }
 @media (min-width:900px){
  #lead{font-size:20px}#line{font-size:17px;max-width:min(36em,38vw)}.mark{font-size:22px}#sound{font-size:15px}
